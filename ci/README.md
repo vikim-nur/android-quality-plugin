@@ -2,6 +2,9 @@
 
 Workflow: [quality-packages.yml](../.github/workflows/quality-packages.yml).
 
+Версия0.8.0-pilot.1: [acceptance, publish и реальное скачивание прошли](https://github.com/vikim-nur/android-quality-plugin/actions/runs/45955679107).
+Это проверка CI-авторизации, не личного read-token разработчика и не UI Studio.
+
 ## Acceptance — без внешней публикации
 
 `acceptance.py` собирает implementation и marker в собственный файловый Maven.
