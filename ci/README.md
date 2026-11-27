@@ -4,6 +4,8 @@ Workflow: [quality-packages.yml](../.github/workflows/quality-packages.yml).
 
 Версия0.8.0-pilot.1: [acceptance, publish и реальное скачивание прошли](https://github.com/vikim-nur/android-quality-plugin/actions/runs/45955679107).
 Это проверка CI-авторизации, не личного read-token разработчика и не UI Studio.
+Дополнительно0.8.0-pilot.1 скачан и установлен наmacOS с личнымPATclassic:
+новыйGradlecache, триJVM-модуля иofflineповтор прошли. StudioUI этим не проверена.
 
 ## Acceptance — без внешней публикации
 
