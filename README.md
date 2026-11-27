@@ -1,173 +1,309 @@
-# Android quality tools — Git source delivery
+# Общий плагин качества: подключение без магии
 
-Source release: **0.7.0-pilot.2**. This repository is built locally by the
-consumer's Gradle composite build. No private quality Maven repository, published
-quality plugin marker, downloaded quality JAR or manually copied JAR is required.
+Плагин подключает **ktlint, Detekt, Compose Rules, наши правила и настройки**.
+Добавляется **один раз в корень приложения**, а не в каждый модуль.
 
-The repository URL below is the coordinator's intended private destination.
-Use it only after the coordinator has created/published the repository and
-provided its verified release commit. This source snapshot itself does not
-create a remote repository or tag.
+**Версия для первого подключения:** `v0.7.0-pilot.2`  
+**Проверенный commit:** `8793b7ab09dd7c99fabaaa75e114658050f5f9ea`  
+[Успешный CI этой версии](https://github.com/vikim-nur/android-quality-plugin/actions/runs/45920858153)
 
-## Initial connection
+> Это пилот. Поставка, обновление JAR и откат проверены на macOS и Ubuntu.
+> Это не обещание, что любые версии Android/Kotlin и все проекты уже поддержаны.
+> Ограничения перечислены ниже. Тег опубликованной версии не перемещаем.
 
-From the consumer repository, using its normal approved Git authentication:
+## Сначала выбери свой случай
 
-```sh
-git submodule add git@github.com:vikim-nur/android-quality-plugin.git quality-tools
-git -C quality-tools fetch origin --tags
-git -C quality-tools checkout --detach <verified-full-release-commit>
-git add .gitmodules quality-tools
-git commit -m "Pin shared quality tools"
+| Мне нужно… | Куда идти |
+|---|---|
+| Первый раз добавить плагин в приложение | [Подключение по шагам](#подключение-по-шагам) |
+| Склонировать приложение, где плагин уже подключён | [Новый компьютер или свежий clone](#новый-компьютер-или-свежий-clone) |
+| Обновить версию или откатиться | [Инструкция обновления](docs/UPDATES.ru.md) |
+| Изменить правило, JAR или версии движков | [Для сопровождающих плагин](docs/MAINTAINERS.ru.md) |
+| Получить понятное объяснение ошибки | [Если не заработало](docs/TROUBLESHOOTING.ru.md) |
+
+## Что здесь происходит простыми словами
+
+```text
+Приложение
+└── quality-tools/              ← Git получает сюда этот репозиторий
+    ├── nur-quality-plugin/     ← общий Gradle-плагин
+    ├── nur-detekt-rules/       ← исходники наших архитектурных правил
+    ├── nur-ktlint-rules/       ← исходники наших правил форматирования
+    └── config/                ← общий профиль форматирования
 ```
 
-`<verified-full-release-commit>` must be a concrete reviewed commit, not
-`main`, `latest` or a tracking branch. A release tag is a convenient lookup;
-the consumer commits the exact gitlink SHA. Do not configure `submodule.branch`
-or use `git submodule update --remote`.
+**Submodule** — папка другого Git-репозитория с закреплённой версией.
+Приложение хранит ссылку на конкретное состояние этой папки, а не копии её файлов.
 
-In `settings.gradle.kts`, inside the existing `pluginManagement` block:
+**`includeBuild`** говорит Gradle: «собери плагин из этой папки».
+**JAR** — результат сборки Kotlin-кода. Gradle делает его сам.
+Ни скачивать наши JAR вручную, ни публиковать их в собственный Maven не нужно.
+Обычные зависимости инструментов всё равно скачиваются из официальных репозиториев.
+
+## Подключение по шагам
+
+### 0. Проверь четыре условия
+
+1. Ты можешь открыть [этот приватный репозиторий](https://github.com/vikim-nur/android-quality-plugin)
+   под своим GitHub-аккаунтом. Коллеге нужен отдельный доступ; наличие ссылки его не даёт.
+2. Открыт **корень приложения**: рядом лежат `settings.gradle.kts`,
+   корневой `build.gradle.kts` и `gradlew`. Это **не** папка `app/`.
+3. Gradle запускается на **JDK 21**. Проверены Gradle **9.4.1** в CI и **9.6.1**
+   в Android-пилоте. Не обновляй wrapper/AGP/Kotlin приложения только ради этой инструкции.
+4. Ты посмотрел `git status` и не собираешься перезаписывать чужие или свои несохранённые правки.
+   Если уже есть `.editorconfig` или другая quality-интеграция — сначала сравни настройки.
+   При конфликте плагин специально остановится, а не перетрёт их.
+
+Перед началом проверь ещё и уже подготовленные к коммиту изменения:
+
+```sh
+git diff --cached --name-only
+```
+
+Если команда показала посторонние файлы — остановись и сначала сохрани/раздели свою работу.
+Будущий `git commit` включает **весь подготовленный список**, не только последний `git add`.
+
+Ещё **до добавления плагина в Gradle** проверь существующие управляемые файлы:
+
+```sh
+git ls-files -- .editorconfig ktlint-plugins.properties .quality .idea/ktlint-plugin.xml
+```
+
+Если есть вывод — не продолжай этот сценарий вслепую: сначала согласуй миграцию/режим
+владения конфигами. Шаги ниже рассчитаны на неотслеживаемые генерируемые копии.
+Это важно сделать заранее: Android Studio может запустить Sync сразу после изменения build-файла.
+
+Команды ниже выполняются **из корня приложения**. В Android Studio можно использовать Terminal.
+Для первого подключения используй отдельную рабочую ветку, согласованную в вашем проекте.
+
+Проверить Gradle/JDK:
+
+```sh
+./gradlew --version
+```
+
+На Windows вместо `./gradlew` в примерах используй `.\gradlew.bat`.
+Авторизация Git должна быть настроена обычным разрешённым способом.
+**Не вставляй токен в Git URL, build-файлы, чат или README.**
+
+#### Если Git-доступ к GitHub ещё не настроен
+
+Работающую авторизацию не перенастраивай. Если её нет, один конкретный вариант —
+официальный [GitHub CLI](https://cli.github.com/), установленный разрешённым в команде способом:
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+git ls-remote https://github.com/vikim-nur/android-quality-plugin.git refs/tags/v0.7.0-pilot.2
+```
+
+Первая команда откроет вход через браузер: выбери аккаунт, которому дан доступ к репозиторию.
+Вторая настраивает Git-аутентификацию **для GitHub на этом компьютере**, а не только для приложения.
+Если общими настройками Git управляет компания — используй её согласованный способ вместо этого шага.
+Последняя команда ничего не меняет: если получена строка тега, Git-доступ работает.
+Возможность открыть страницу в браузере сама по себе ещё не подтверждает Git-доступ.
+
+### 1. Получи папку плагина через Git
+
+Только если `quality-tools` ещё не существует:
+
+```sh
+git submodule add https://github.com/vikim-nur/android-quality-plugin.git quality-tools
+git -C quality-tools fetch origin --tags
+git -C quality-tools checkout --detach v0.7.0-pilot.2
+git -C quality-tools rev-parse HEAD
+```
+
+Последняя команда должна показать:
+
+```text
+8793b7ab09dd7c99fabaaa75e114658050f5f9ea
+```
+
+Если SHA другой — остановись и проверь выбранную версию до запуска Gradle.
+
+Сообщение про **detached HEAD здесь нормально**: инструмент закреплён на проверенной версии.
+Не переключай его на `main` и не используй `git submodule update --remote`.
+Если папка уже существует — **не удаляй её**, используй [инструкцию обновления](docs/UPDATES.ru.md).
+
+### 2. Добавь одну строку в `settings.gradle.kts`
+
+Найди **существующий** `pluginManagement` в начале файла:
 
 ```kotlin
 pluginManagement {
     includeBuild("quality-tools/nur-quality-plugin")
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-        // Keep google() here if the Android build already needs it.
-    }
+
+    // Остальные существующие настройки и repositories остаются здесь.
 }
 ```
 
-In the **root** `build.gradle.kts`, apply once:
+Добавляется именно строка `includeBuild(...)`.
+**Не заменяй весь файл, не создавай второй `pluginManagement`, не удаляй корпоративные repositories.**
+Если блока нет — добавь его в начало файла, до `plugins` и обычных настроек.
+
+Для загрузки внешних инструментов в проекте нужен `mavenCentral()`.
+Он должен быть доступен **корневому проекту**, а не только дочерним модулям.
+Одного `pluginManagement.repositories` для runtime-зависимостей плагина недостаточно.
+Если используется `dependencyResolutionManagement` и `FAIL_ON_PROJECT_REPOS`,
+он должен быть в `dependencyResolutionManagement.repositories`.
+Это **не новый Maven-сервер** — обычный публичный источник зависимостей.
+Не обходи политику репозиториев проекта и не переноси credentials.
+
+### 3. Добавь плагин в корневой `build.gradle.kts`
+
+В **существующий** блок `plugins` добавь:
 
 ```kotlin
 plugins {
+    // Уже существующие плагины остаются.
     id("kg.nur.quality")
 }
 ```
 
-Do not specify a quality plugin version or add a quality Maven repository.
-Keep the application's existing Kotlin/Android plugins and repository policy.
-Official external engines still resolve from Maven Central: the build supplying
-the quality tasks must have `mavenCentral()` available, including the root
-project. Under `FAIL_ON_PROJECT_REPOS`, configure this in the existing
-`dependencyResolutionManagement.repositories` instead of adding project repos.
+**Без `version`, без `apply false`, только в корне.**
+В `app/build.gradle.kts` и в остальных модулях повторять это не надо.
+Версия берётся из закреплённой Git-папки, а не из Maven.
 
-```sh
-./gradlew qualityArchitecture
+### 4. Не коммить результаты сборки вместо исходников
+
+Плагин при применении создаёт/обновляет свои управляемые копии конфигов и JAR.
+Для нового подключения, если в проекте ещё нет другого соглашения, добавь в
+**корневой `.gitignore` приложения**:
+
+```gitignore
+/.quality/
+/ktlint-plugins.properties
+/.editorconfig
+/.idea/ktlint-plugin.xml
 ```
 
-The consumer's **verified Gradle wrapper** runs both builds. The local acceptance
-tested Gradle **9.6.1 / JDK21**. Other Gradle versions are not implied tested.
-KGP **2.2.21**, ktlint **1.8.0**, Detekt **2.0.0-alpha.6** (native compiler
-**2.4.10**) and Compose Rules **0.6.8** remain pinned in this source release.
+Это рекомендуемый режим **генерируемых копий**: источники конфигов уже закреплены
+в `quality-tools`, после нового clone они создадутся заново.
+Правила `.gitignore` **не снимают с учёта уже отслеживаемые файлы**.
+Существующий командный `.editorconfig` не удаляй и не переставай отслеживать вслепую.
+Если команда хранит управляемые копии в Git, отдельно согласуйте их манифест владения:
+не смешивайте два режима.
 
-## Clone, update and rollback
+**Если любой управляемый файл уже отслеживается Git — остановись до первого запуска
+и согласуй режим владения.** Этот пошаговый сценарий рассчитан на генерируемые
+неотслеживаемые копии. Хранить управляемые конфиги в Git без соответствующего
+`.quality/managed-files.properties` нельзя: при обновлении коллеги потеряют сведения
+о том, какие изменения принадлежали плагину. Это отдельный режим, не повод удалять файлы.
 
-Fresh clone:
+**Не добавляй `quality-tools/` в `.gitignore`.** Ссылка на этот submodule должна попасть в Git.
+Не выполняй `git add .` вслепую после первого запуска.
+
+### 5. Сделай первый безопасный запуск
 
 ```sh
-git clone --recurse-submodules <consumer-repository-url>
+./gradlew qualitySync --no-configuration-cache
+./gradlew qualityDetekt --no-configuration-cache
+./gradlew qualityArchitecture --no-configuration-cache
 ```
 
-Existing checkout after switching a consumer commit:
+- Первый запуск может долго скачивать инструменты и собирать JAR — это ожидаемо.
+- `qualitySync` готовит **управляемые файлы настроек**, но не форматирует Kotlin.
+  То же происходит при обычном применении плагина / Gradle Sync.
+- Detekt и архитектурная проверка **не исправляют исходники**.
+- `--no-configuration-cache` указан намеренно: эти задачи пока не поддерживают configuration cache.
+- При недостающих зависимостях или ошибках разбора типов проверка обязана отказать.
+  **Пустой XML сам по себе не означает «всё проверено».**
+
+После добавления строк можно сделать обычный Gradle Sync в Android Studio.
+Запуск задач через Gradle проверен; подсветка прямо в редакторе — отдельная IDE-интеграция,
+а не автоматически установленное этим плагином расширение.
+
+### 6. Сохрани подключение в Git приложения
+
+Сначала проверь список:
+
+```sh
+git status --short
+git diff -- settings.gradle.kts build.gradle.kts .gitignore .gitmodules
+git diff --cached --stat
+```
+
+Для нового подключения обычно нужны **ровно эти пути**:
+
+```sh
+git add .gitmodules quality-tools settings.gradle.kts build.gradle.kts .gitignore
+git diff --cached --stat
+git diff --cached --submodule=log
+git commit -m "Connect shared quality tools v0.7.0-pilot.2"
+```
+
+Не добавляй посторонние изменения. Не выполняй push/merge или rollout CI приложения
+без принятого в вашем проекте согласования.
+
+## Какие команды использовать дальше
+
+| Команда после `./gradlew` | Что делает | Меняет Kotlin-файлы? |
+|---|---|---|
+| `qualitySync` | Готовит управляемые конфиги и ссылки на собранные JAR | Нет |
+| `qualityDetekt` | Обычные Detekt/Compose-проверки | Нет |
+| `qualityArchitecture` | Проверки типов/границ выбранных production-модулей | Нет |
+| `qualityFormatCheck` | Проверяет оформление; замечания могут завершить задачу ошибкой | Нет |
+| `qualityFormat` | **Форматирует код приложения** | **Да** |
+| `qualityCheck` | Весь комплект, включая проверку форматирования | Нет |
+
+Добавляй `--no-configuration-cache`, как в первом запуске.
+**Не начинай с `qualityFormat` и не ставь его в обычную сборку/CI.**
+Перед форматированием нужна отдельная ветка/копия, согласование стиля и просмотр diff.
+Папка самого инструмента исключена из root-format/syntax scope при правильном Git-подключении.
+Сборки `build`/`assemble`, хуки и CI приложения автоматически не подключаются.
+
+## Где смотреть результат
+
+- Охват модулей: `build/reports/quality/architecture-coverage.json` в корне приложения.
+- Обычный Detekt: `build/reports/quality/detekt.xml`.
+- Архитектура каждого модуля: `<модуль>/build/reports/quality/architecture.xml`.
+- Рядом — `architecture.health`, `architecture.stdout.log`, `architecture.stderr.log`.
+- `checked` — модуль прошёл контроль достоверности анализа; нарушения смотри в XML.
+- `blocked` / `unsupported` — модуль **не проверен**, это не «нарушений нет».
+- `allModulesClaimed: true` относится к выбранным production-компиляциям,
+  а не ко всем вариантам, тестам, Java/XML или всем требованиям архитектуры.
+
+В пилоте Detekt-findings не блокируют задачу сами по себе.
+Недостоверный анализ / неполный охват блокируют её; `qualityFormatCheck` тоже может завершаться ошибкой.
+Не путай эти случаи и не отключай guard ради зелёного статуса.
+
+## Новый компьютер или свежий clone
+
+Если приложение ещё не скачано:
+
+```sh
+git clone --recurse-submodules <URL-ВАШЕГО-ПРИЛОЖЕНИЯ>
+```
+
+Здесь единственный шаблон — URL приложения: скопируй его из вашего Git-сервера,
+не из репозитория плагина.
+
+Если приложение уже скачано или ты только что сделал pull / сменил ветку:
 
 ```sh
 git submodule update --init --recursive
+./gradlew qualitySync --no-configuration-cache
 ```
 
-Update explicitly, after reviewing the next release:
+Папка плагина будет на **версии, записанной приложением**, не на самой новой.
+Потом сделай Gradle Sync. Ничего вручную собирать/копировать в `libs` не требуется.
 
-```sh
-git -C quality-tools fetch origin --tags
-git -C quality-tools checkout --detach <verified-new-release-commit>
-git add quality-tools
-git commit -m "Update shared quality tools"
-./gradlew qualityArchitecture
-```
+## Честные ограничения текущего пилота
 
-Rollback uses the same operation with the previous full release commit, followed
-by a new consumer commit recording the old gitlink. Do not reset application
-history or overwrite shared tags.
+- Автоматически выбираются JVM `main` и одна production Android `debug`-компиляция.
+  KMP, Java-only и неоднозначный выбор варианта не объявляются проверенными молча.
+- Detekt **2.0.0-alpha.6** — экспериментальная версия.
+- `@Parcelize` может давать ошибку модели анализатора при корректной компиляции приложения:
+  это известный gap. Не удаляй правильный код и не подавляй ERROR.
+- Плагин не предоставляет доступ к частным зависимостям приложения.
+- IDE-подсветка/поведение расширений Android Studio, human review и production rollout
+  не заменяются зелёным synthetic CI.
 
-## What happens to the JAR and configuration
+В пилоте Saima подтверждены **22 из 25 production-модулей**: остаются один
+Parcelize compatibility gap и два модуля с частными Nur-зависимостями.
+Живые Gradle Sync/Reformat через интерфейс Android Studio в этой сессии не подтверждены.
 
-Gradle builds the plugin, native architecture rules and ktlint rules from the
-pinned submodule source. JARs are local build outputs under
-`quality-tools/nur-quality-plugin/build/`; they are **not** tracked source or
-downloaded quality artifacts. Gradle's ordinary input tracking rebuilds changed
-code/resources after a gitlink update. Official engines remain separate pinned
-external dependencies.
-
-On application/configuration the plugin syncs its managed configuration:
-`.editorconfig`, `.quality/{architecture.yml,detekt.yml,rules/,managed-files.properties}`,
-`ktlint-plugins.properties` and `.idea/ktlint-plugin.xml`.
-Existing unmanaged/local edits cause a conflict instead of silent overwrite.
-Review and resolve conflicts explicitly; do not delete user settings blindly.
-Rollback restores the active managed configuration and rule references;
-previous versioned inactive JAR files can remain in `.quality/rules`.
-
-No automatic Git fetch, branch following, app source formatting, lifecycle
-`build`/`check` wiring, CI rollout or remote publication is performed.
-Applying the plugin **does** synchronize the managed files listed above.
-
-## Scope and known gaps
-
-Architecture tasks/protocol/policy are inherited unchanged from frozen
-`0.6.0-pilot.3`: root `qualityArchitecture`, module
-`qualityArchitectureModule`, manual `qualityArchitectureManual`, and coverage
-`build/reports/quality/architecture-coverage.json`.
-Only Kotlin JVM main / one Android production debug compilation are claimed.
-Unsupported/blocked modules remain gaps; successful full mandatory native health
-is required for checked status. Configuration cache is not supported.
-
-**Parcelize remains an analyzer compatibility gap.** This release does not
-enable compiler plugins inside Detekt, suppress diagnostics or claim to fix it.
-Git delivery also does not grant access to any private application dependency.
-
-Root syntax analysis and formatting select application Kotlin files but exclude
-tooling using **Gradle `includedBuilds.projectDir`**, not the spelling of
-`quality-tools`. When an included build belongs to a distinct nested Git
-checkout/submodule, its nearest `.git` boundary owns the entire tooling checkout:
-plugin, rules, config and CI fixture siblings are all outside the application
-scope. `.git` marker contents are not read, and no Git command is run by the
-plugin. Renaming the submodule does not change this boundary.
-
-An ordinary `build-logic` included build sharing the application's Git root
-excludes only its own project directory: the application Git root and other
-application `src` trees are **not** excluded. Included builds outside the
-application tree do not change that tree's scope. The same exclusion applies to
-formatter editorconfig inputs. Typed architecture module sources/producers and
-mandatory health are unchanged.
-
-Use an actual Git checkout/submodule, retaining its `.git` marker. Copying only
-the plugin directory without its repository boundary is not equivalent to this
-Git-delivery contract: without a distinct nested marker, only the model-selected
-included build itself can be identified as tooling, not arbitrary siblings.
-
-The Git acceptance regression uses throwaway consumer repositories only. It
-checks both normal and renamed submodules, a same-Git-root `build-logic`,
-dirty plugin/rule/config/CI Kotlin, an application formatting violation and
-application-neighbor/root files. Check-only must find application violations;
-explicit format must fix them while all tooling sources stay byte-for-byte
-unchanged. `qualityDetekt` must use the same application-only boundary.
-
-## Source layout
-
-- `nur-quality-plugin/`: the included Gradle plugin build.
-- `nur-detekt-rules/`: native typed rules and mandatory health listener.
-- `nur-ktlint-rules/`: custom formatting rules packaged from source.
-- `config/profiles/`: bundled reference formatting profile.
-
-The **only active Detekt YAML profiles** are
-`nur-quality-plugin/src/main/resources/quality/architecture.yml` (full typed
-architecture) and `nur-quality-plugin/src/main/resources/quality/detekt.yml`
-(syntax/Compose rules). These resources become the consumer's
-`.quality/architecture.yml` and `.quality/detekt.yml`. There are no legacy
-`profile.proposed.yml` / `profile-domain-ui.proposed.yml` alternatives in this
-repository. The formatter's canonical source is
-`config/profiles/nur-reference.editorconfig`, packaged as `quality/editorconfig`.
-
-There is intentionally no `maven-publish`/`publishing` delivery configuration.
-Release commits/tags and hosted CI are managed by the coordinator separately.
+Обновление и откат: [UPDATES.ru.md](docs/UPDATES.ru.md).  
+Изменение правил/JAR: [MAINTAINERS.ru.md](docs/MAINTAINERS.ru.md).  
+Ошибки и безопасный запрос к AI: [TROUBLESHOOTING.ru.md](docs/TROUBLESHOOTING.ru.md).
