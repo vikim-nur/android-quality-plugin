@@ -1,64 +1,38 @@
-# Что проверяет Git-only CI
+# Что проверяет пакетный CI
 
-Это рабочий harness опубликованного приватного репозитория, не папка staging.
-На версии `v0.7.0-pilot.2` прошли Ubuntu GitHub Actions и локальный cold macOS:
-25 Gradle-команд и 46 Git-команд.
-[Проверенный запуск](https://github.com/vikim-nur/android-quality-plugin/actions/runs/45920858153).
+Workflow: [quality-packages.yml](../.github/workflows/quality-packages.yml).
 
-Новичку: [подключение приложения](../README.md), [обновление и откат](../docs/UPDATES.ru.md).
-CI не подключается к приложению автоматически и не даёт доступ к его частным зависимостям.
+## Acceptance — без внешней публикации
 
-## Сценарии
+`acceptance.py` собирает implementation и marker в собственный файловый Maven.
+Synthetic consumer подключает плагин по ID/version, без исходников/подмодуля.
+Проверяются новый rule bytecode при v1→v2, точный откат v1,
+вложенные конфиги/JAR, сохранность consumer sources и отказ upload без token/tag.
 
-- JDK21, Gradle9.4.1 с официальным SHA256.
-- Исходники инструмента через Git submodule, точный commit и `includeBuild`.
-  Собственная Maven-публикация и скачивание нашего plugin artifact не используются.
-- Один root plugin, три JVM-модуля Kotlin2.2.21/Java11 и настоящая binary dependency.
-- Два локальных Git-коммита/тега, bare remotes, новый `clone --recurse-submodules`.
-  Update/rollback меняют только gitlink потребителя.
-- Изменение настоящего diagnostic bytecode, JAR/config/version pins, точный откат.
-- Bad/allowed и отказ при недостоверном анализе.
-- Реальный KSP2.3.12: Kotlin-only output cold/warm, binary output и отрицательные
-  controls для missing required/neighbor, failed/disabled/skipped producer.
-- Format scope: грязный Kotlin внутри обычного и переименованного submodule
-  не проверяется/не форматируется. `build-logic` в том же Git root тоже защищён,
-  но приложение и соседние app sources остаются в охвате.
-- Проверяются реальные CLI inputs, editorconfig inputs и hashes защищённых файлов.
+Сохранены функциональные проверки KSP2.3.12, cold/warm producer, binary output,
+missing required/neighbor, failed/disabled/skipped producer.
+Форматирование проверяется отдельно; чужой build-logic не изменяется.
+Его includeBuild относится к посторонней сборке приложения, не к установке плагина.
+Старый Git-delivery harness удалён.
 
-## Запуск
-
-Workflow находится в [`.github/workflows/quality-git.yml`](../.github/workflows/quality-git.yml).
-Запускается на push в `main`, pull request и вручную в Actions.
-Публичные внешние зависимости Gradle/Kotlin/Detekt/ktlint/KSP скачиваются штатно:
-полностью offline-поставка не обещается.
-
-Локально, из корня **репозитория инструмента**, нужны Python3, JDK21 и проверенный Gradle9.4.1:
+Локальный запуск:
 
 ```sh
-python3 ci/run.py --help
+python3 ci/acceptance.py --work-dir /НОВЫЙ/ПУТЬ --gradle /ПУТЬ/К/gradle
 ```
 
-Укажи `--source-root .`, `--gradle` с настоящим путём к Gradle9.4.1
-(или `GRADLE_BINARY`) и `--work-dir` с новым, ещё не существующим временным каталогом.
-В репозитории инструмента нет `gradlew`; wrapper приложения — отдельный файл.
-Не используй каталог приложения как временный work-dir.
+Нужны Python3/JDK21/Gradle9.4.1. `--offline` предназначен только для уже
+заполненного dependency cache; по умолчанию публичные зависимости скачиваются.
+Временный каталог приложения использовать нельзя.
 
-Тест создаёт только свои Git fixtures/file remotes, без глобальной настройки credentials.
-В fixtures используется отдельная синтетическая Git identity; remote push не выполняется.
-Сам harness не входит в GitHub и не читает токены.
+## Publish и реальное скачивание
 
-## Границы и безопасность
+Запускаются только для новых `v0.8.*` тегов после acceptance.
+Используется ephemeral GITHUB_TOKEN с packages:write.
+Публикуются оба Maven-пакета. `consume.py` создаёт отдельный проект и Gradle cache,
+скачивает настоящий пакет, сверяет JAR с опубликованной сборкой,
+запускает проверки трёх synthetic-модулей и повторяет их offline.
 
-Workflow: `contents: read`, checkout credential persistence off,
-timeout40min/concurrency; Actions закреплены commit SHA, Gradle — checksum.
-Источники pins: [`provenance.json`](provenance.json).
-Общий бюджет harness36минут, отдельная Gradle-команда — максимум30минут.
-Timeout оставляет failed/incomplete receipt, а не пропускает сценарий.
-
-Artifact allowlist: только synthetic evidence JSON/log/XML/health.
-Никаких caches, generated JAR, signing-файлов, source/сборочных настроек реальных приложений
-или credentials публиковать нельзя.
-
-Успех этих тестов подтверждает Git-доставку и проверенные controls.
-Он не равен проверке всех Android-приложений, IDE, private Git-аутентификации каждого
-разработчика, production rollout, утверждению профиля командой или human review.
+Artifacts содержат только synthetic JSON/log/XML/health, не токены/кэши/JAR
+или исходники приложения. CI не переносит Saima и не изменяет её корпоративный pipeline.
+Успех package workflow не означает готовность Parcelize, Studio UI или rollout.

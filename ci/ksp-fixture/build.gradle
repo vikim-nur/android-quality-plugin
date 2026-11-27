@@ -1,7 +1,7 @@
 plugins {
     id 'org.jetbrains.kotlin.jvm' version '2.2.21' apply false
     id 'com.google.devtools.ksp' version '2.3.12' apply false
-    id 'kg.nur.quality'
+    id 'kg.nur.quality' version '@PLUGIN_VERSION@'
 }
 allprojects { repositories { mavenCentral() } }
 gradle.taskGraph.whenReady { graph ->

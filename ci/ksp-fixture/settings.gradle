@@ -1,6 +1,9 @@
 pluginManagement {
-    includeBuild('@PLUGIN_ROOT@/nur-quality-plugin')
-    repositories { gradlePluginPortal(); mavenCentral() }
+    repositories {
+        maven { url = uri('@PLUGIN_REPOSITORY@') }
+        gradlePluginPortal()
+        mavenCentral()
+    }
 }
-rootProject.name = 'git-portable-ksp'
+rootProject.name = 'package-portable-ksp'
 include ':generated'

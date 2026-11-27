@@ -1,4 +1,4 @@
-"""KSP2 public-dependency regression using the pinned Git includeBuild, no plugin repository."""
+"""KSP2 regression consuming the published marker and implementation from Maven."""
 import base64
 import hashlib
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 
 
-def run_ksp(work, evidence, plugin_root, execute):
+def run_ksp(work, evidence, repository, version, execute):
     staging = Path(__file__).parent
     processor = work / "ksp-processor"
     shutil.copytree(staging / "ksp-processor", processor)
@@ -20,7 +20,9 @@ def run_ksp(work, evidence, plugin_root, execute):
         project = work / name
         shutil.copytree(staging / "ksp-fixture", project)
         settings = project / "settings.gradle"
-        settings.write_text(settings.read_text().replace("@PLUGIN_ROOT@", plugin_root.as_posix()))
+        settings.write_text(settings.read_text().replace("@PLUGIN_REPOSITORY@", repository.as_uri()))
+        build = project / "build.gradle"
+        build.write_text(build.read_text().replace("@PLUGIN_VERSION@", version))
         module = project / "generated/build.gradle"
         module.write_text(module.read_text().replace("@PROCESSOR_JAR@", processor_jar.as_posix()) + "\n" + extra)
         if source is not None:

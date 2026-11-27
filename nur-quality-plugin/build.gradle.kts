@@ -1,8 +1,12 @@
 import java.util.Properties
+import java.net.URI
+import java.net.HttpURLConnection
+import java.util.Base64
 
 plugins {
     kotlin("jvm") version "2.2.21"
     `java-gradle-plugin`
+    `maven-publish`
 }
 
 val qualityVersions = Properties().apply {
@@ -83,6 +87,64 @@ gradlePlugin {
         create("nurQuality") {
             id = "kg.nur.quality"
             implementationClass = "kg.nur.quality.NurQualityPlugin"
+        }
+    }
+}
+
+java { withSourcesJar() }
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.set("Nur Android Quality")
+            description.set("Pinned Kotlin formatting and architecture checks with bundled rules and configuration.")
+            url.set("https://github.com/vikim-nur/android-quality-plugin")
+            scm { url.set("https://github.com/vikim-nur/android-quality-plugin") }
+        }
+    }
+    repositories {
+        maven {
+            name = "deliveryTest"
+            url = layout.buildDirectory.dir("delivery-maven").get().asFile.toURI()
+        }
+        maven {
+            name = "gitHub"
+            url = uri("https://maven.pkg.github.com/vikim-nur/android-quality-plugin")
+            credentials {
+                username = providers.environmentVariable("GITHUB_ACTOR").orElse("").get()
+                password = providers.environmentVariable("GITHUB_TOKEN").orElse("").get()
+            }
+        }
+    }
+}
+tasks.withType<org.gradle.api.publish.maven.tasks.PublishToMavenRepository>().configureEach {
+    doFirst {
+        if (repository.name == "gitHub") {
+            val actor = providers.environmentVariable("GITHUB_ACTOR").orNull
+            val token = providers.environmentVariable("GITHUB_TOKEN").orNull
+            require(!actor.isNullOrBlank() && !token.isNullOrBlank()) {
+                "GitHub publication requires GITHUB_ACTOR and GITHUB_TOKEN from the release workflow."
+            }
+            require(providers.environmentVariable("GITHUB_REF_NAME").orNull == "v${project.version}") {
+                "Release tag must exactly match v${project.version}; existing versions must not be reused."
+            }
+            val p = publication
+            val pomPath = p.groupId.replace('.', '/') + "/" + p.artifactId + "/" +
+                p.version + "/" + p.artifactId + "-" + p.version + ".pom"
+            val probe = URI(repository.url.toString().trimEnd('/') + "/" + pomPath)
+                .toURL().openConnection() as HttpURLConnection
+            probe.instanceFollowRedirects = false
+            probe.requestMethod = "HEAD"
+            probe.connectTimeout = 30_000
+            probe.readTimeout = 30_000
+            val auth = Base64.getEncoder().encodeToString("$actor:$token".toByteArray())
+            probe.setRequestProperty("Authorization", "Basic $auth")
+            try {
+                require(probe.responseCode == 404) {
+                    "Publication refused: version exists or registry access is unverified."
+                }
+            } finally {
+                probe.disconnect()
+            }
         }
     }
 }
