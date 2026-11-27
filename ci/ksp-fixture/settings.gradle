@@ -1,0 +1,6 @@
+pluginManagement {
+    includeBuild('@PLUGIN_ROOT@/nur-quality-plugin')
+    repositories { gradlePluginPortal(); mavenCentral() }
+}
+rootProject.name = 'git-portable-ksp'
+include ':generated'
