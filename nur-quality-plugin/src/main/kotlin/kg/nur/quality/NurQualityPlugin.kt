@@ -50,15 +50,18 @@ class NurQualityPlugin : Plugin<Project> {
             it.description = "Restore managed IDE and quality configuration; also performed on plugin application."
             it.doLast { ManagedQualityFiles.sync(root.toPath()) }
         }
-        fun formatter(name: String, format: Boolean) = project.tasks.register(name, JavaExec::class.java) { task ->
+        fun formatter(name: String, format: Boolean, changed: Boolean = false) = project.tasks.register(name, JavaExec::class.java) { task ->
             task.group = "quality"
             task.description = if (format) "Apply the shared ktlint formatter." else "Check formatting without changing sources."
+            if (changed) task.description = if (format) "Format only Git-changed Kotlin working files; never stage changes."
+                else "Check formatting of Git-changed Kotlin working files without editing them."
+            val selected by lazy { if (changed) changedKotlinFiles(root, toolingScope) else sources.files.sortedBy { it.path } }
             task.classpath = ktlint
             task.mainClass.set("com.pinterest.ktlint.Main")
             task.workingDir(root)
             task.maxHeapSize = "512m"
             task.isIgnoreExitValue = true
-            task.inputs.files(sources).withPropertyName("sources")
+            if (!changed) task.inputs.files(sources).withPropertyName("sources")
             task.inputs.files(project.fileTree(root) {
                 it.include("**/.editorconfig")
                 it.exclude("**/build/**", "**/.gradle/**", "**/.quality/**", "**/.git/**")
@@ -66,22 +69,22 @@ class NurQualityPlugin : Plugin<Project> {
             }).withPropertyName("editorConfigs")
             task.inputs.file(rules).withPropertyName("customRules")
             val marker = reportDir.map { it.file("$name.ok") }
-            if (!format) task.outputs.file(marker)
-            task.onlyIf { !sources.isEmpty }
+            if (!format && !changed) task.outputs.file(marker)
+            task.onlyIf { selected.isNotEmpty() }
             task.doFirst {
-                marker.get().asFile.delete()
+                if (!changed) marker.get().asFile.delete()
                 task.setArgs(buildList {
                     add("--ruleset=${rules.absolutePath}")
                     if (format) add("--format")
                     add("--log-level=none")
-                    addAll(sources.files.sortedBy { it.path }.map { it.relativeTo(root).invariantSeparatorsPath })
+                    addAll(selected.map { (if (changed) "./" else "") + it.relativeTo(root).invariantSeparatorsPath })
                 })
             }
             if (!format) task.doLast {
                 if (task.executionResult.get().exitValue != 0) {
                     throw GradleException("Formatting check failed; see ktlint output.")
                 }
-                marker.get().asFile.apply { parentFile.mkdirs(); writeText("passed\n") }
+                if (!changed) marker.get().asFile.apply { parentFile.mkdirs(); writeText("passed\n") }
             }
             if (format) task.doLast {
                 if (task.executionResult.get().exitValue != 0) throw GradleException("ktlint failed.")
@@ -89,6 +92,8 @@ class NurQualityPlugin : Plugin<Project> {
         }
         val check = formatter("qualityFormatCheck", false)
         formatter("qualityFormat", true)
+        formatter("qualityFormatChanged", true, changed = true)
+        formatter("qualityFormatCheckChanged", false, changed = true)
         val analysis = project.tasks.register("qualityDetekt", JavaExec::class.java) { task ->
             task.group = "quality"
             task.description = "Run syntax-based Detekt and Compose rules, without detekt-formatting or autocorrect."
