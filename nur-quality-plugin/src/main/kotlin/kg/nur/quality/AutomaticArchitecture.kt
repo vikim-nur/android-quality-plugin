@@ -4,6 +4,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.file.FileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
@@ -115,9 +116,16 @@ internal object AutomaticArchitecture {
                 entry.taskPath = if (module.path == ":") ":qualityArchitectureModule" else "${module.path}:qualityArchitectureModule"
                 entry.report = module.layout.buildDirectory.file("reports/quality/architecture.xml").get().asFile.path
                 entry.reason = "Selected $compileName; pending producers and mandatory full-analysis health."
+                val parcelCompile = if (android && listOf("org.jetbrains.kotlin.plugin.parcelize", "kotlin-parcelize")
+                        .any { module.pluginManager.hasPlugin(it) }) compile else null
+                val parcelClasses = parcelCompile?.let {
+                    read(it.get(), "DestinationDirectory") as? DirectoryProperty
+                        ?: throw GradleException("Parcelize: Kotlin destinationDirectory unavailable")
+                }
                 tasks += ArchitectureTasks.register(module, "qualityArchitectureModule", root.projectDir,
                     runtime, rules, sources, cp, target, release, emptyAllowed = true,
-                    entry = entry, coverage = coverage, jdkHome = jdk, javaSources = javaSources)
+                    entry = entry, coverage = coverage, jdkHome = jdk, javaSources = javaSources,
+                    parcelCompile = parcelCompile, parcelClasses = parcelClasses?.asFile)
             } catch (failure: Exception) {
                 entry.status = "blocked"
                 entry.reason = "Compilation adapter unavailable: ${failure.message?.take(250)}"

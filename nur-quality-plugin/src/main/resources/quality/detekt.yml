@@ -1,22 +1,52 @@
-# Explicit allowlist: do not use --build-upon-default-config.
-# Pilot warnings, not an approved universal policy.
+# Saima: standalone replacement for the previous 19-rule syntax profile.
 config:
   validation: true
-  excludes: ['Compose']
+  excludes: [Compose]
 coroutines:
   active: true
-  GlobalCoroutineUsage:
-    active: true
+  GlobalCoroutineUsage: { active: true }
+empty-blocks:
+  active: true
+  EmptyCatchBlock: { active: true }
+  EmptyIfBlock: { active: true }
+  EmptyTryBlock: { active: true }
+  EmptyFinallyBlock: { active: true }
+exceptions:
+  active: true
+  NotImplementedDeclaration: { active: true }
+  PrintStackTrace: { active: true }
+  ThrowingExceptionFromFinally: { active: true }
+  ThrowingNewInstanceOfSameException: { active: true }
+  RethrowCaughtException: { active: true }
+potential-bugs:
+  active: true
+  EqualsAlwaysReturnsTrueOrFalse: { active: true }
+  EqualsWithHashCodeExist: { active: true }
+  ExplicitGarbageCollectionCall: { active: true }
+  WrongEqualsTypeParameter: { active: true }
+  InvalidRange: { active: true }
+  IteratorHasNextCallsNextMethod: { active: true }
+  IteratorNotThrowingNoSuchElementException: { active: true }
+  UnconditionalJumpStatementInLoop: { active: true }
+  UselessPostfixExpression: { active: true }
 style:
   active: true
+  EqualsNullCall: { active: true }
   ForbiddenComment:
     active: true
     comments: ['\bTODO\b']
-exceptions:
-  active: true
-  NotImplementedDeclaration:
-    active: true
 Compose:
   active: true
-  PreviewPublic:
-    active: true
+  ContentEmitterReturningValues: { active: true }
+  ContentSlotReused: { active: true }
+  LambdaParameterInRestartableEffect: { active: true }
+  ModifierClickableOrder: { active: true }
+  ModifierNotUsedAtRoot: { active: true }
+  ModifierReused: { active: true }
+  PreviewPublic: { active: true }
+  RememberContentMissing: { active: true }
+  RememberMissing: { active: true }
+  ModifierShouldBeForwardedToEveryBranch: { active: true }
+  StaleRememberUpdatedStateInRemember: { active: true }
+  VarsWithoutStateBacking: { active: true }
+  InvalidReadOnlyComposable: { active: true }

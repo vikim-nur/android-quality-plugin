@@ -12,10 +12,23 @@ import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.psi.*
 
 /** Preserve accepted inheritance spacing without disabling spacing for property/parameter types. */
-class TypeColonSpacingRule : Rule(RuleId("nur:type-colon-spacing"), About()), RuleAutocorrectApproveHandler {
+class TypeColonSpacingRule : Rule(RuleId("nur:type-colon-spacing"), About(), usesEditorConfigProperties = setOf(INHERITANCE_COLON_SPACE)), RuleAutocorrectApproveHandler {
+    private var inheritanceSpace = true
+    override fun beforeFirstNode(editorConfig: EditorConfig) { inheritanceSpace = editorConfig[INHERITANCE_COLON_SPACE] }
     private val delegate = SpacingAroundColonRule()
     override fun beforeVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
-        if (node.elementType == ElementType.COLON && node.psi.parent is KtClassOrObject) return
+        if (node.elementType == ElementType.COLON && node.psi.parent is KtClassOrObject) {
+            val previous = node.prevLeaf
+            val whitespace = previous?.takeIf { it.elementType == ElementType.WHITE_SPACE }
+            if (whitespace?.prevLeaf?.psi is PsiComment) return
+            val desired = if (inheritanceSpace) " " else ""
+            if (whitespace?.text.orEmpty() != desired) {
+                emit(node.startOffset, "Use the selected inheritance colon spacing", true).ifAutocorrectAllowed {
+                    if (desired.isEmpty()) whitespace?.remove() else node.upsertWhitespaceBeforeMe(desired)
+                }
+            }
+            return
+        }
         delegate.beforeVisitChildNodes(node, emit)
     }
 }
@@ -23,12 +36,38 @@ class TypeColonSpacingRule : Rule(RuleId("nur:type-colon-spacing"), About()), Ru
 /** Keep a single nested call with a trailing lambda compact; retain stock wrapping elsewhere. */
 class NestedLambdaWrappingRule : Rule(
     RuleId("nur:nested-lambda-wrapping"), About(),
-    usesEditorConfigProperties = WrappingRule().usesEditorConfigProperties,
+    usesEditorConfigProperties = WrappingRule().usesEditorConfigProperties + setOf(FIRST_BASE_INLINE, PARAMETER_ANNOTATION_NEWLINE),
     visitorModifiers = WrappingRule().visitorModifiers,
 ), RuleAutocorrectApproveHandler {
+    private var firstInline = false
+    private var separateParameterAnnotations = false
     private val delegate = WrappingRule()
-    override fun beforeFirstNode(editorConfig: EditorConfig) = delegate.beforeFirstNode(editorConfig)
+    override fun beforeFirstNode(editorConfig: EditorConfig) {
+        firstInline = editorConfig[FIRST_BASE_INLINE]
+        separateParameterAnnotations = editorConfig[PARAMETER_ANNOTATION_NEWLINE]
+        delegate.beforeFirstNode(editorConfig)
+    }
     override fun beforeVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
+        if (separateParameterAnnotations) {
+            var scope = node.psi as? org.jetbrains.kotlin.com.intellij.psi.PsiElement
+            while (scope != null && scope !is KtClass && scope !is KtNamedFunction) scope = scope.parent
+            val parameters = when (scope) {
+                is KtClass -> scope.primaryConstructorParameters.filter { it.isDataConstructorProperty() }
+                else -> emptyList()
+            }
+            val headerEnd = when (scope) {
+                is KtClass -> scope.body?.lBrace?.textOffset ?: scope.textRange.endOffset
+                else -> 0
+            }
+            if (parameters.any { it.annotationEntries.isNotEmpty() } && node.startOffset < headerEnd) return
+        }
+        if (firstInline) {
+            var owner = node.psi as? org.jetbrains.kotlin.com.intellij.psi.PsiElement
+            while (owner != null && owner !is KtClass) owner = owner.parent
+            if (owner is KtClass && owner.superTypeListEntries.size > 1 &&
+                node.startOffset < (owner.body?.lBrace?.textOffset ?: owner.textRange.endOffset)) return
+        }
+        if (firstInline && node.elementType == ElementType.COLON && node.psi.parent is KtClass) return
         if (node.elementType == ElementType.LPAR) {
             val list = node.psi.parent as? KtValueArgumentList
             val argument = list?.arguments?.singleOrNull()
@@ -71,11 +110,13 @@ class CallArgumentsRule : Rule(
 /** Optional candidate: compact only a comment-free one-statement intent lambda within 120 columns. */
 class CompactIntentRule : Rule(
     RuleId("nur:compact-intent"), About(),
-    usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, COMPACT_INTENT_MAX_WIDTH),
+    usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, COMPACT_INTENT_MAX_WIDTH, INTENT_EXPANDED),
 ), RuleAutocorrectApproveHandler {
     private var limit = 120
+    private var expanded = false
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         limit = minOf(editorConfig[MAX_LINE_LENGTH_PROPERTY], editorConfig[COMPACT_INTENT_MAX_WIDTH])
+        expanded = editorConfig[INTENT_EXPANDED]
     }
     override fun afterVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
         val lambda = node.psi as? KtLambdaExpression ?: return
@@ -84,11 +125,19 @@ class CompactIntentRule : Rule(
         if (call.calleeExpression?.text != "intent") return
         val block = lambda.bodyExpression ?: return
         val statement = block.statements.singleOrNull() ?: return
-        if ('\n' !in lambda.text || '\n' in statement.text) return
+        if ((!expanded && '\n' !in lambda.text) || '\n' in statement.text) return
         if (PsiTreeUtil.findChildOfType(lambda, PsiComment::class.java) != null) return
         val literal = lambda.functionLiteral
         // Explicit lambda parameters and semantic rewrites are deliberately excluded.
         if (literal.arrow != null) return
+        if (expanded) {
+            if (literal.arrow != null || '\n' in lambda.text) return
+            emit(lambda.textOffset, "Expand the short intent body", true).ifAutocorrectAllowed {
+                statement.node.firstChildLeafOrSelf20.upsertWhitespaceBeforeMe("\n")
+                lambda.rightCurlyBrace?.upsertWhitespaceBeforeMe("\n")
+            }
+            return
+        }
         val proposed = "{ " + statement.text + " }"
         val text = lambda.containingFile.text
         val lineStart = text.lastIndexOf('\n', lambda.textOffset - 1) + 1
@@ -107,6 +156,7 @@ class CompactIntentRule : Rule(
 class NurStyleRuleSetProvider : RuleSetProviderV3(RuleSetId("nur")) {
     override fun getRuleProviders(): Set<RuleProvider> = setOf(
         RuleProvider { ModifierChainRule() },
+        RuleProvider { BallotLayoutOverridesRule() },
         RuleProvider { ClassLayoutRule() },
         RuleProvider { ConditionLayoutRule() },
         RuleProvider { CompactCallRule() },

@@ -18,10 +18,13 @@ internal object ArchitectureTasks {
         coverage: ArchitectureCoverage? = null,
         jdkHome: Provider<File>? = null,
         javaSources: FileCollection? = null,
+        parcelCompile: TaskProvider<out org.gradle.api.Task>? = null,
+        parcelClasses: Provider<File>? = null,
     ): TaskProvider<JavaExec> = project.tasks.register(name, JavaExec::class.java) { task ->
         task.group = "quality"
         task.description = "Full, fail-closed typed architecture analysis; findings are non-blocking."
         task.classpath = runtime
+        if (parcelCompile != null) task.dependsOn(parcelCompile)
         task.mainClass.set("dev.detekt.cli.Main")
         task.workingDir(root)
         task.maxHeapSize = "1g"
@@ -92,12 +95,20 @@ internal object ArchitectureTasks {
             nonce = UUID.randomUUID().toString()
             task.systemProperty("nur.quality.health.path", health.get().asFile.absolutePath)
             task.systemProperty("nur.quality.health.nonce", nonce)
+            if (parcelCompile != null && parcelClasses != null) {
+                val producer = parcelCompile.get()
+                val state = producer.state
+                if (producer.enabled && state.executed && state.failure == null && !state.noSource &&
+                    (!state.skipped || state.skipMessage in setOf("UP-TO-DATE", "FROM-CACHE")) &&
+                    parcelClasses.get().isDirectory)
+                    task.systemProperty("nur.quality.parcelize.classes", parcelClasses.get().absolutePath)
+            }
             out = FileOutputStream(stdout.get().asFile)
             err = FileOutputStream(stderr.get().asFile)
             task.standardOutput = out!!
             task.errorOutput = err!!
             task.setArgs(listOf("--analysis-mode", "full", "--fail-on-severity", "Never",
-                "--disable-default-rulesets", "--input", files.joinToString(File.pathSeparator) { it.path },
+                "--input", files.joinToString(File.pathSeparator) { it.path },
                 "--classpath", cp.joinToString(File.pathSeparator) { it.absolutePath },
                 "--jvm-target", target.get(), "--config", File(root, ".quality/architecture.yml").absolutePath,
                 "--plugins", rules.absolutePath, "--base-path", root.absolutePath,
@@ -116,11 +127,13 @@ internal object ArchitectureTasks {
             if (exit != 0 && exit != 2) throw GradleException("Architecture analysis failed (exit $exit).")
             ManagedQualityFiles.verifyAnalysisHealth(health.get().asFile, nonce, expected,
                 report.get().asFile, stdout.get().asFile, stderr.get().asFile)
+            val verified = stdout.get().asFile.readLines().filter { it.startsWith("NUR_PARCEL_VERIFIED\t$nonce\t") }
+            for (record in verified) project.logger.lifecycle("${project.path} — ${record.split('\t')[2]}: методы Parcelable подтверждены в скомпилированном классе.")
             entry?.status = "checked"
-            entry?.reason = "Full analysis passed exact-input/compiler-health checks; findings are non-blocking."
+            entry?.reason = "Full analysis passed exact-input/compiler-health checks; verified Parcelize diagnostics: ${verified.size}."
             entry?.healthNonce = nonce
             coverage?.write()
-            project.logger.lifecycle("Architecture HEALTHY: full analysis; exact ${expected.size} Kotlin inputs; zero compiler errors/error types. Findings are non-blocking.")
+            project.logger.lifecycle("Architecture HEALTHY: full analysis; exact ${expected.size} Kotlin inputs; no unverified compiler errors/error types. Findings are non-blocking.")
         }
     }
 }

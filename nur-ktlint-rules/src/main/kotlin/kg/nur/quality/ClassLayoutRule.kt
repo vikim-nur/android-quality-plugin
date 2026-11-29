@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.psi.*
 /** Whitespace-only canonical class headers. Ambiguous headers retain their layout. */
 class ClassLayoutRule : Rule(
     RuleId("nur:class-layout"), About(),
-    usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, INDENT_SIZE_PROPERTY, CONSTRUCTOR_MIN_PARAMETERS, INJECT_MULTILINE, WRAPPED_BASE_ARGUMENTS),
+    usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, INDENT_SIZE_PROPERTY, CONSTRUCTOR_MIN_PARAMETERS, DATA_CONSTRUCTOR_MIN_PARAMETERS, INJECT_MULTILINE, WRAPPED_BASE_ARGUMENTS, BASE_ARGUMENT_MINIMUM, PLAIN_CONSTRUCTOR_BASE_NEWLINE, FIRST_BASE_INLINE, INHERITANCE_COLON_SPACE, PARAMETER_ANNOTATION_NEWLINE),
     visitorModifiers = setOf(VisitorModifier.RunAsLateAsPossible,
         VisitorModifier.RunAfterRule(RuleId("standard:argument-list-wrapping"),
             VisitorModifier.RunAfterRule.Mode.ONLY_WHEN_RUN_AFTER_RULE_IS_LOADED_AND_ENABLED)),
@@ -20,15 +20,27 @@ class ClassLayoutRule : Rule(
     private var maxWidth = 140
     private var indentSize = 4
     private var parameterLimit = 4
+    private var dataParameterLimit = 4
     private var injectMultiline = true
     private var wrappedBaseArguments = true
+    private var baseArgumentMinimum = Int.MAX_VALUE
+    private var plainBaseNewline = false
+    private var firstBaseInline = false
+    private var colonSpace = true
+    private var annotationNewline = false
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         maxWidth = editorConfig[MAX_LINE_LENGTH_PROPERTY].let { if (it <= 0) Int.MAX_VALUE else it }
         indentSize = editorConfig[INDENT_SIZE_PROPERTY]
         parameterLimit = editorConfig[CONSTRUCTOR_MIN_PARAMETERS]
+        dataParameterLimit = editorConfig[DATA_CONSTRUCTOR_MIN_PARAMETERS]
         injectMultiline = editorConfig[INJECT_MULTILINE]
         wrappedBaseArguments = editorConfig[WRAPPED_BASE_ARGUMENTS]
+        baseArgumentMinimum = editorConfig[BASE_ARGUMENT_MINIMUM]
+        plainBaseNewline = editorConfig[PLAIN_CONSTRUCTOR_BASE_NEWLINE]
+        firstBaseInline = editorConfig[FIRST_BASE_INLINE]
+        colonSpace = editorConfig[INHERITANCE_COLON_SPACE]
+        annotationNewline = editorConfig[PARAMETER_ANNOTATION_NEWLINE]
     }
 
     override fun beforeVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
@@ -90,7 +102,7 @@ class ClassLayoutRule : Rule(
         val signatureEnd = colon?.textOffset ?: end
         val primaryText = fullText.substring(start, signatureEnd).replace(Regex("\\s+"), " ").trim()
         val multilineParameters = values.isNotEmpty() && (
-            injectMultiline && inject || values.size >= parameterLimit ||
+            injectMultiline && inject || values.size >= (if (declaration.isData()) dataParameterLimit else parameterLimit) ||
                 prefix.length + primaryText.length + 2 > maxWidth ||
                 values.any { '\n' in it.text })
         if (parameters != null) {
@@ -102,35 +114,40 @@ class ClassLayoutRule : Rule(
         // Do not erase annotations inside individual parameters; they retain their own wrapping.
         for (parameter in values) {
             for (leaf in code) {
-                if (leaf.startOffset > parameter.textOffset && leaf.startOffset < parameter.textRange.endOffset) {
+                if (leaf.startOffset > (if (annotationNewline && parameter.isDataConstructorProperty()) parameter.textRange.startOffset else parameter.textOffset) && leaf.startOffset < parameter.textRange.endOffset) {
                     val old = leaf.prevLeaf?.takeIf { it.elementType == ElementType.WHITE_SPACE }
                     if (old != null && '\n' in old.text) desired[leaf] = old.text
                 }
             }
         }
-        fun computedHeaderLength(): Int {
+        fun computedHeaderLength(stopAt: Int = end, suffix: Int = bodySuffixWidth): Int {
             val firstLine = StringBuilder(prefix)
             for ((i, leaf) in code.withIndex()) {
+                if (leaf.startOffset >= stopAt) break
                 if (i > 0) firstLine.append(desired[leaf].orEmpty())
                 firstLine.append(leaf.text)
             }
-            return firstLine.toString().substringAfterLast('\n').length + bodySuffixWidth
+            return firstLine.toString().substringAfterLast('\n').length + suffix
         }
         // Measure the prospective inline layout, including gaps that earlier rules may
         // have removed while the superclass was on another line.
-        gap(colon, " ")
+        gap(colon, if (colonSpace) " " else "")
         for (entry in supers) {
             gap(entry, " ")
             val args = (entry as? KtSuperTypeCallEntry)?.valueArgumentList ?: continue
             for ((index, argument) in args.arguments.withIndex()) gap(argument, if (index == 0) "" else " ")
             gap(args.rightParenthesis, "")
         }
-        val wrapSupers = supers.size > 1 || computedHeaderLength() > maxWidth
+        val inlineFirst = firstBaseInline && supers.size > 1 &&
+            computedHeaderLength(supers.first().textRange.endOffset, 1) <= maxWidth
+        val forceSingleNewline = plainBaseNewline && !inject && values.isNotEmpty() && supers.size == 1
+        val wrapSupers = forceSingleNewline || supers.size > 1 || computedHeaderLength() > maxWidth
         for ((index, entry) in supers.withIndex()) {
-            gap(entry, if (index == 0 && !wrapSupers) " " else "\n$baseIndent$oneIndent")
+            val entryWrapped = index > 0 || wrapSupers && !inlineFirst
+            gap(entry, if (!entryWrapped) " " else "\n$baseIndent$oneIndent")
             val args = (entry as? KtSuperTypeCallEntry)?.valueArgumentList ?: continue
-            val entryIndent = baseIndent + if (wrapSupers) oneIndent else ""
-            val entryStartWidth = if (wrapSupers) entryIndent.length else {
+            val entryIndent = baseIndent + if (entryWrapped) oneIndent else ""
+            val entryStartWidth = if (entryWrapped) entryIndent.length else {
                 val text = StringBuilder(prefix)
                 for ((i, leaf) in code.withIndex()) {
                     if (leaf.startOffset >= entry.textOffset) break
@@ -139,7 +156,7 @@ class ClassLayoutRule : Rule(
                 }
                 text.toString().substringAfterLast('\n').length + 1
             }
-            val wrapArguments = wrappedBaseArguments && wrapSupers && args.arguments.isNotEmpty() || entryStartWidth + inlineLength(entry) + bodySuffixWidth > maxWidth
+            val wrapArguments = wrappedBaseArguments && entryWrapped && args.arguments.isNotEmpty() || args.arguments.size >= baseArgumentMinimum || entryStartWidth + inlineLength(entry) + bodySuffixWidth > maxWidth
             for ((argIndex, argument) in args.arguments.withIndex()) {
                 gap(argument, if (wrapArguments) "\n$entryIndent$oneIndent" else if (argIndex == 0) "" else " ")
             }

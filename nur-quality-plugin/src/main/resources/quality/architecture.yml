@@ -15,3 +15,27 @@ TeamArchitecture:
     packagePattern: '(^|\.)(domain|ui|presentation)(\.|$)'
     forbiddenSymbolPattern: '.*\.(data|network_api)\.(?:[^.]+\.)*(model|dto)\..*'
     reportImports: true
+coroutines:
+  active: true
+  SleepInsteadOfDelay: { active: true }
+  SuspendFunSwallowedCancellation: { active: true }
+  SuspendFunInFinallySection: { active: true }
+exceptions:
+  active: true
+  ReturnFromFinally: { active: true }
+  ErrorUsageWithThrowable: { active: true }
+  ObjectExtendsThrowable: { active: true }
+potential-bugs:
+  active: true
+  AvoidReferentialEquality: { active: true }
+  CastNullableToNonNullableType: { active: true }
+  CharArrayToStringCall: { active: true }
+  IgnoredReturnValue: { active: true }
+  ExitOutsideMain: { active: true }
+  ImplicitDefaultLocale: { active: true }
+  MapGetWithNotNullAssertionOperator: { active: true }
+  MissingSuperCall: { active: true }
+  MissingUseCall: { active: true }
+  PropertyUsedBeforeDeclaration: { active: true }
+  UnreachableCatchBlock: { active: true }
+  UnusedUnaryOperator: { active: true }

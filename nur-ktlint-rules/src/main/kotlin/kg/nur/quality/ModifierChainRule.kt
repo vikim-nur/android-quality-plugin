@@ -11,10 +11,16 @@ import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
 class ModifierChainRule : Rule(
     ruleId = RuleId("nur:modifier-chain"),
     about = About(),
-    usesEditorConfigProperties = setOf(MODIFIER_MIN_CALLS),
+    usesEditorConfigProperties = setOf(MODIFIER_MIN_CALLS, COMPACT_SHORT_MODIFIER, com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY),
 ), RuleAutocorrectApproveHandler {
     private var minimumCalls = 2
-    override fun beforeFirstNode(editorConfig: EditorConfig) { minimumCalls = editorConfig[MODIFIER_MIN_CALLS] }
+    private var compactShort = false
+    private var maxWidth = 140
+    override fun beforeFirstNode(editorConfig: EditorConfig) {
+        minimumCalls = editorConfig[MODIFIER_MIN_CALLS]
+        compactShort = editorConfig[COMPACT_SHORT_MODIFIER]
+        maxWidth = editorConfig[com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY]
+    }
     override fun beforeVisitChildNodes(
         node: ASTNode,
         emit: (Int, String, Boolean) -> AutocorrectDecision,
@@ -31,7 +37,23 @@ class ModifierChainRule : Rule(
             chain.add(receiver)
             receiver = receiver.receiverExpression
         }
-        if (chain.size < minimumCalls || !isKnownModifier(receiver)) return
+        if (!isKnownModifier(receiver)) return
+        if (chain.size < minimumCalls) {
+            if (!compactShort || org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil.findChildOfType(expression,
+                org.jetbrains.kotlin.com.intellij.psi.PsiComment::class.java) != null) return
+            if (chain.any { '\n' in it.selectorExpression!!.text }) return
+            val dots = chain.mapNotNull { it.node.findChildByType(ElementType.DOT) }
+            val removed = dots.sumOf { dot -> dot.treePrev?.takeIf { it.elementType == ElementType.WHITE_SPACE }?.textLength ?: 0 }
+            val text = expression.containingFile.text
+            val start = text.lastIndexOf('\n', receiver.textOffset - 1) + 1
+            val end = text.indexOf('\n', expression.textRange.endOffset).let { if (it < 0) text.length else it }
+            if (maxWidth > 0 && receiver.textOffset - start + expression.textLength - removed + end - expression.textRange.endOffset > maxWidth) return
+            for (dot in dots) {
+                val whitespace = dot.treePrev?.takeIf { it.elementType == ElementType.WHITE_SPACE } ?: continue
+                emit(dot.startOffset, "Compact the short Modifier chain", true).ifAutocorrectAllowed { whitespace.remove() }
+            }
+            return
+        }
         for (part in chain.asReversed()) {
             val dot = part.node.findChildByType(ElementType.DOT) ?: continue
             val whitespace = dot.treePrev

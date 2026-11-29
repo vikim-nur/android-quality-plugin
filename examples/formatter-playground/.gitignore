@@ -1,0 +1,5 @@
+.idea/
+.editorconfig
+.quality/
+ktlint-plugins.properties
+*.iml

@@ -32,10 +32,23 @@ class ReferenceDeclarationCommaRule : Rule(
 }
 
 /** Separate multiline branches without inserting gaps between adjacent simple branches. */
+private fun blankFlag(name: String, default: Boolean) = com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfigProperty(
+    type = org.ec4j.core.model.PropertyType.LowerCasingPropertyType(name, name,
+        org.ec4j.core.model.PropertyType.PropertyValueParser.BOOLEAN_VALUE_PARSER, setOf("true", "false")), defaultValue = default,
+)
+private val AFTER_MULTILINE = blankFlag("nur_blank_after_multiline_when", true)
+private val AFTER_SIMPLE = blankFlag("nur_blank_after_simple_when", false)
 class WhenBranchSpacingRule : Rule(
     RuleId("nur:when-branch-spacing"), About(),
+    usesEditorConfigProperties = setOf(AFTER_MULTILINE, AFTER_SIMPLE),
     visitorModifiers = setOf(VisitorModifier.RunAsLateAsPossible),
 ), RuleAutocorrectApproveHandler {
+    private var afterMultiline = true
+    private var afterSimple = false
+    override fun beforeFirstNode(editorConfig: EditorConfig) {
+        afterMultiline = editorConfig[AFTER_MULTILINE]
+        afterSimple = editorConfig[AFTER_SIMPLE]
+    }
     override fun beforeVisitChildNodes(node: ASTNode, emit: (Int, String, Boolean) -> AutocorrectDecision) {
         val expression = node.psi as? KtWhenExpression ?: return
         if ('\n' !in expression.text) return
@@ -45,7 +58,8 @@ class WhenBranchSpacingRule : Rule(
             // Do not move or reinterpret comments between branches or semicolon-separated code.
             val whitespace = entry.prevSibling as? PsiWhiteSpace ?: continue
             if (whitespace.prevSibling != entries[index - 1] || '\n' !in whitespace.text) continue
-            val gap = if ('\n' in entries[index - 1].text) "\n\n" else "\n"
+            val separated = if ('\n' in entries[index - 1].text) afterMultiline else afterSimple
+            val gap = if (separated) "\n\n" else "\n"
             val desired = gap + whitespace.text.substringAfterLast('\n')
             if (whitespace.text == desired) continue
             emit(whitespace.textOffset, "Use one blank line after a multiline when branch and none after a simple branch", true)
