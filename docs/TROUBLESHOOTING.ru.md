@@ -11,7 +11,7 @@
 - версия действительно опубликована, задание publish успешно;
 - адрес `https://maven.pkg.github.com/vikim-nur/android-quality-plugin`
   находится в `pluginManagement.repositories`, не только в обычных repositories;
-- GitHub-аккаунту доступен приватный репозиторий и пакет;
+- токен создан под тем же GitHub-логином, который указан в `githubPackagesUser`, и срок токена не истёк;
 - используется GitHub PAT **classic** с `read:packages`;
 - `githubPackagesUser`/`githubPackagesToken` заданы в пользовательском
   `~/.gradle/gradle.properties`, а не в Git приложения.
