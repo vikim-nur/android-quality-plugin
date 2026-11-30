@@ -76,6 +76,10 @@ def run_format_scope(work, evidence, repository, version, execute):
     assert app.read_text() == clean.replace("1", "3") and new.read_text() == clean and staged_only.read_text() == clean
     assert untouched.read_text() == ignored.read_text() == dirty and protected.read_bytes() == before
     assert git("ls-files", "--stage", "-z") == index
+    new.write_text(dirty)
+    execute("18-format-path", project, ["qualityFormat", "--path=src/main/kotlin/space here"])
+    assert new.read_text() == clean and untouched.read_text() == ignored.read_text() == dirty
+    assert protected.read_bytes() == before and git("ls-files", "--stage", "-z") == index
     result = {"passed": True, "unrelated_included_build_unchanged": True,
               "app_violation_detected_and_corrected": True}
     (evidence / "format-results.json").write_text(json.dumps(result, indent=2) + "\n")

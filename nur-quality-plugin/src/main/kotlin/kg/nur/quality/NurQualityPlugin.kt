@@ -9,6 +9,17 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.MapProperty
 import java.io.File
 
+interface QualityPathOption {
+    @get:org.gradle.api.tasks.Internal
+    var selectPath: (String) -> Unit
+
+    @org.gradle.api.tasks.options.Option(option = "path", description = "Kotlin file or folder relative to the root project")
+    fun selectQualityPath(value: String) = selectPath(value)
+}
+
+abstract class QualityPathExec : JavaExec(), QualityPathOption { override lateinit var selectPath: (String) -> Unit }
+abstract class QualityPathTask : org.gradle.api.DefaultTask(), QualityPathOption { override lateinit var selectPath: (String) -> Unit }
+
 open class NurQualityExtension(project: Project) {
     /** Supply ONE module/variant's complete source set and compile classpath. */
     val architectureClasspath: ConfigurableFileCollection = project.objects.fileCollection()
@@ -50,25 +61,53 @@ class NurQualityPlugin : Plugin<Project> {
             it.description = "Restore managed IDE and quality configuration; also performed on plugin application."
             it.doLast { ManagedQualityFiles.sync(root.toPath()) }
         }
-        fun formatter(name: String, format: Boolean, changed: Boolean = false) = project.tasks.register(name, JavaExec::class.java) { task ->
+        val sharedPath = project.objects.property(String::class.java)
+        fun setPath(value: String) {
+            if (sharedPath.isPresent && sharedPath.get() != value) throw GradleException("Use one --path per Gradle invocation.")
+            sharedPath.set(value)
+        }
+        fun pathSources(): List<File> {
+            val value = sharedPath.orNull
+            if (value.isNullOrBlank()) throw GradleException("Specify --path=<file or folder> relative to the project root.")
+            val base = root.canonicalFile.toPath()
+            val target = base.resolve(value).normalize()
+            if (!target.startsWith(base) || target == base || target.toFile().canonicalFile.toPath() != target || !target.toFile().exists())
+                throw GradleException("path must be an existing file or subfolder inside the project (no symbolic links).")
+            return sources.files.filter {
+                val path = base.resolve(it.relativeTo(root).path).normalize()
+                path.startsWith(target) && path == it.canonicalFile.toPath()
+            }.sortedBy { it.path }.also { files ->
+                if (files.isEmpty()) throw GradleException("No eligible Kotlin sources at path: $value")
+                if (files.any { f -> f.relativeTo(root).invariantSeparatorsPath.any { it in "*?[]{}\\\\" } })
+                    throw GradleException("Selected filenames contain unsupported ktlint glob characters.")
+            }
+        }
+        fun formatter(name: String, format: Boolean, changed: Boolean = false) = project.tasks.register(name, if (changed) JavaExec::class.java else QualityPathExec::class.java) { task ->
+            if (task is QualityPathOption) task.selectPath = ::setPath
             task.group = "quality"
             task.description = if (format) "Apply the shared ktlint formatter." else "Check formatting without changing sources."
             if (changed) task.description = if (format) "Format only Git-changed Kotlin working files; never stage changes."
                 else "Check formatting of Git-changed Kotlin working files without editing them."
-            val selected by lazy { if (changed) changedKotlinFiles(root, toolingScope) else sources.files.sortedBy { it.path } }
+            val selected by lazy {
+                when {
+                    changed -> changedKotlinFiles(root, toolingScope)
+                    sharedPath.isPresent -> pathSources()
+                    else -> sources.files.sortedBy { it.path }
+                }
+            }
             task.classpath = ktlint
             task.mainClass.set("com.pinterest.ktlint.Main")
             task.workingDir(root)
             task.maxHeapSize = "512m"
             task.isIgnoreExitValue = true
-            if (!changed) task.inputs.files(sources).withPropertyName("sources")
+            if (!changed) task.inputs.files(project.provider { selected }).withPropertyName("sources")
             task.inputs.files(project.fileTree(root) {
                 it.include("**/.editorconfig")
                 it.exclude("**/build/**", "**/.gradle/**", "**/.quality/**", "**/.git/**")
                 it.exclude { element -> toolingScope.excludes(element.file) }
             }).withPropertyName("editorConfigs")
             task.inputs.file(rules).withPropertyName("customRules")
-            val marker = reportDir.map { it.file("$name.ok") }
+            val marker = reportDir.map { it.file(if (sharedPath.isPresent) "$name-path.ok" else "$name.ok") }
             if (!format && !changed) task.outputs.file(marker)
             task.onlyIf { selected.isNotEmpty() }
             task.doFirst {
@@ -77,7 +116,7 @@ class NurQualityPlugin : Plugin<Project> {
                     add("--ruleset=${rules.absolutePath}")
                     if (format) add("--format")
                     add("--log-level=none")
-                    addAll(selected.map { (if (changed) "./" else "") + it.relativeTo(root).invariantSeparatorsPath })
+                    addAll(selected.map { (if (changed || sharedPath.isPresent) "./" else "") + it.relativeTo(root).invariantSeparatorsPath })
                 })
             }
             if (!format) task.doLast {
@@ -94,7 +133,8 @@ class NurQualityPlugin : Plugin<Project> {
         formatter("qualityFormat", true)
         formatter("qualityFormatChanged", true, changed = true)
         formatter("qualityFormatCheckChanged", false, changed = true)
-        val analysis = project.tasks.register("qualityDetekt", JavaExec::class.java) { task ->
+        val analysis = project.tasks.register("qualityDetekt", QualityPathExec::class.java) { task ->
+            task.selectPath = ::setPath
             task.group = "quality"
             task.description = "Run syntax-based Detekt and Compose rules, without detekt-formatting or autocorrect."
             task.classpath = detekt
@@ -102,17 +142,18 @@ class NurQualityPlugin : Plugin<Project> {
             task.workingDir(root)
             task.maxHeapSize = "512m"
             task.isIgnoreExitValue = true
-            task.inputs.files(sources).withPropertyName("sources")
+            val selected = project.provider { if (sharedPath.isPresent) pathSources() else sources.files.sortedBy { it.path } }
+            task.inputs.files(selected).withPropertyName("sources")
             task.inputs.file(File(root, ".quality/detekt.yml")).withPropertyName("config")
             task.inputs.files(compose).withPropertyName("composeRules")
-            val report = reportDir.map { it.file("detekt.xml") }
+            val report = reportDir.map { it.file(if (sharedPath.isPresent) "detekt-path.xml" else "detekt.xml") }
             task.outputs.file(report)
-            task.onlyIf { !sources.isEmpty }
+            task.onlyIf { selected.get().isNotEmpty() }
             task.doFirst {
                 report.get().asFile.parentFile.mkdirs()
                 report.get().asFile.delete()
                 task.setArgs(listOf("--analysis-mode", "light", "--fail-on-severity", "Never",
-                    "--input", sources.files.sortedBy { it.path }.joinToString(File.pathSeparator) { it.absolutePath },
+                    "--input", selected.get().joinToString(File.pathSeparator) { it.absolutePath },
                     "--config", File(root, ".quality/detekt.yml").absolutePath,
                     "--plugins", compose.files.sortedBy { it.path }.joinToString(File.pathSeparator) { it.absolutePath },
                     "--report", "checkstyle:${report.get().asFile.absolutePath}", "--base-path", root.absolutePath))
@@ -143,12 +184,13 @@ class NurQualityPlugin : Plugin<Project> {
             task.notCompatibleWithConfigurationCache("Live compilation coverage")
             task.doLast { coverage.write() }
         }
-        val architecture = project.tasks.register("qualityArchitecture") { task ->
+        val architecture = project.tasks.register("qualityArchitecture", QualityPathTask::class.java) { task ->
+            task.selectPath = ::setPath
             task.group = "quality"
             task.description = "Analyze every supported production Kotlin module from one root plugin."
             task.notCompatibleWithConfigurationCache("Automatic project/compiler model discovery")
             task.finalizedBy(coverageTask)
-            task.doLast { coverage.assertComplete() }
+            task.doLast { if (!sharedPath.isPresent) coverage.assertComplete() }
         }
         fun manualConfigured() = extension.architectureSources.from.isNotEmpty() ||
             extension.architectureClasspath.from.isNotEmpty()
@@ -166,12 +208,12 @@ class NurQualityPlugin : Plugin<Project> {
                     it.reason = "Explicit manual scope selected; no all-module coverage claim."
                 }
                 coverage.scopes["@manual"] = manualEntry
-                architecture.configure { it.dependsOn(manual) }
+                architecture.configure { it.dependsOn(java.util.concurrent.Callable { if (sharedPath.isPresent) emptyList() else listOf(manual) }) }
                 manual.configure { it.finalizedBy(coverageTask) }
             } else {
                 val discovered = AutomaticArchitecture.discover(project, extension, detekt,
                     architectureRules, versions.getProperty("release"), coverage)
-                architecture.configure { it.dependsOn(discovered) }
+                architecture.configure { it.dependsOn(java.util.concurrent.Callable { if (sharedPath.isPresent) emptyList() else discovered }) }
                 discovered.forEach { task -> task.configure { it.finalizedBy(coverageTask) } }
             }
         }
@@ -191,10 +233,60 @@ class NurQualityPlugin : Plugin<Project> {
             // A failed producer may prevent a task/finalizer from starting. Always retain gaps.
             coverage.finish(result.failure != null)
         }
-        project.tasks.register("qualityCheck") {
-            it.group = "quality"
-            it.description = "Check formatting and run Detekt; suitable as an explicit CI command."
-            it.dependsOn(check, analysis, architecture)
+        fun scopedTyped(task: org.gradle.api.Task) {
+            val files by lazy { pathSources().toSet() }
+            val entries by lazy {
+                if (manualConfigured()) throw GradleException("Scoped analysis requires automatic module discovery.")
+                val modules = project.allprojects.sortedByDescending { it.projectDir.canonicalPath.length }
+                files.map { file ->
+                    val owner = modules.first { file.toPath().startsWith(it.projectDir.toPath()) }
+                    coverage.scopes.getValue(owner.path).also {
+                        if (it.taskPath.isNullOrBlank()) throw GradleException("No full Kotlin analysis for ${owner.path}: ${it.reason}")
+                    }
+                }.distinctBy { it.taskPath }
+            }
+            task.dependsOn(java.util.concurrent.Callable { if (!sharedPath.isPresent) emptyList() else entries.map { it.taskPath } })
+            task.doLast {
+                if (!sharedPath.isPresent) return@doLast
+                val visited = mutableSetOf<File>()
+                for (entry in entries) {
+                    if (entry.status != "checked") throw GradleException("Module not checked: ${entry.taskPath}")
+                    val report = File(requireNotNull(entry.report))
+                    report.resolveSibling("architecture.health").forEachLine { line ->
+                        if (line.startsWith("FILE\t")) visited += File(String(java.util.Base64.getUrlDecoder()
+                            .decode(line.split('\t')[1]), Charsets.UTF_8))
+                    }
+                    val parser = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                    parser.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                    val nodes = parser.newDocumentBuilder().parse(report).getElementsByTagName("file")
+                    for (i in 0 until nodes.length) {
+                        val node = nodes.item(i) as org.w3c.dom.Element
+                        val file = root.toPath().resolve(node.getAttribute("name")).toFile().canonicalFile
+                        if (file !in files) continue
+                        val errors = node.getElementsByTagName("error")
+                        for (j in 0 until errors.length) {
+                            val error = errors.item(j) as org.w3c.dom.Element
+                            task.logger.lifecycle("${file.relativeTo(root)}:${error.getAttribute("line")}: ${error.getAttribute("message")} (${error.getAttribute("source")})")
+                        }
+                    }
+                }
+                val outside = files - visited
+                if (outside.isNotEmpty()) task.logger.lifecycle("Not covered by typed analysis (outside selected production variant): " +
+                    outside.joinToString { it.relativeTo(root).path })
+            }
+        }
+        architecture.configure { scopedTyped(it) }
+        project.tasks.register("qualityDetektAll", QualityPathTask::class.java) { task ->
+            task.selectPath = ::setPath
+            task.group = "quality"
+            task.description = "Run light and full analysis including architecture, without ktlint."
+            task.dependsOn(analysis, architecture)
+        }
+        project.tasks.register("qualityCheck", QualityPathTask::class.java) { task ->
+            task.selectPath = ::setPath
+            task.group = "quality"
+            task.description = "Check formatting and run Detekt. Use --path for a module directory, folder or file."
+            task.dependsOn(check, analysis, architecture)
         }
     }
 }

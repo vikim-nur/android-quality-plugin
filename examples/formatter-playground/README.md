@@ -35,3 +35,5 @@ Android SDK и доступ к приватным пакетам не нужны
 Отчёт: `build/reports/quality/architecture.xml`. Для `qualityDetekt` ищите
 `TODO`-комментарий, `TODO()`, публичный Preview и `GlobalScope.launch`.
 В `support/` только минимальные типы для компиляции — открывать их не нужно.
+
+Для одного учебного файла: `./gradlew qualityDetektAll --path=src/main/kotlin/Playground.kt`. [Другие команды](../../docs/COMMANDS.ru.md).
