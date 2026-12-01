@@ -26,7 +26,11 @@ changes.each { |id,vote| enabled[id] = vote == "on" }
 {
   "standard:trailing-comma-on-call-site" => "standard:wrapping",
   "standard:trailing-comma-on-declaration-site" => "standard:wrapping",
-  "standard:string-template-indent" => "standard:indent"
+  "standard:string-template-indent" => "standard:indent",
+  "nur:class-layout" => "standard:argument-list-wrapping",
+  "nur:compact-condition" => "nur:nested-lambda-wrapping",
+  "nur:call-site-comma" => "nur:nested-lambda-wrapping",
+  "nur:declaration-site-comma" => "nur:nested-lambda-wrapping"
 }.each do |rule, dependency|
   abort "#{rule} требует #{dependency}" if enabled["ktlint:" + rule] && !enabled["ktlint:" + dependency]
 end

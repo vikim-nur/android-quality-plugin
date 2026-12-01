@@ -1,5 +1,5 @@
 {
-  "baseCommit": "a99abe6f222f6b95ab563c22554a77f7092d2af3",
+  "baseCommit": "4f67cca280081f62af5b26457e784ebde532a25e",
   "base": "0.8.0-pilot.5",
   "engines": {
     "ktlint": "1.8.0",
