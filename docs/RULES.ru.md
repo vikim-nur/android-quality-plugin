@@ -1,4 +1,4 @@
-# Какие правила работают в 0.8.0-pilot.4
+# Какие правила работают в 0.8.0-pilot.5
 
 [Как запустить проверки для проекта, файла или папки](COMMANDS.ru.md).
 
@@ -13,7 +13,7 @@
 | `./gradlew qualityDetekt` | Покажет места для ревью, код не перепишет. Например, `TODO()` упадёт, если до него дойдёт выполнение; комментарий `// TODO` лишь напоминает о незавершённой работе. |
 | `./gradlew qualityArchitecture` | Проверит типы и связи между слоями. Например, если экрану передали `NavController` только ради кнопки «назад», предложит оставить контроллер в графе и передать `onBack`. Если UI или domain напрямую использует DTO из проверяемых пакетов, предложит проверить эту зависимость, а не автоматически заводить копию модели. |
 
-В профиле 151 правило: 77 ktlint, 56 Detekt, 16 Compose и 2 архитектурных. После `.3` включены удаление неиспользуемых импортов и 20 предупреждений для ревью. Например, широкий `catch` теперь виден в отчёте: проверяющий решает, оправдан ли он в этом месте. Отсутствие `modifier` тоже повод посмотреть на API компонента, а не требование переписать каждый экран.
+В профиле 169 правил: 75 ktlint, 72 Detekt, 20 Compose и 2 архитектурных. В `.5` добавлены 20 предупреждений для ревью. Две устаревшие пустые реализации ktlint (`condition-wrapping` и `discouraged-comment-location`) явно отключены.
 
 **Примеры: зачем нужны эти проверки**
 
@@ -82,20 +82,15 @@
 
 | Команда | Что входит | Где полный список |
 |---|---|---|
-| `qualityDetekt` | 28 проверок Kotlin и 16 Compose без анализа типов. Например: пустой `catch`, вызов `TODO()`, потерянный `Modifier`. | [detekt.yml](../nur-quality-plugin/src/main/resources/quality/detekt.yml) |
-| `qualityArchitecture` | 28 встроенных правил с типами (в том числе отмена корутин и владение ресурсами) и 2 командных правила о границах UI и слоёв. | [architecture.yml](../nur-quality-plugin/src/main/resources/quality/architecture.yml) |
+| `qualityDetekt` | 40 проверок Kotlin и 20 Compose без анализа типов. Например: пустой `catch`, вызов `TODO()`, потерянный `Modifier`. | [detekt.yml](../nur-quality-plugin/src/main/resources/quality/detekt.yml) |
+| `qualityArchitecture` | 32 встроенных правил с типами (в том числе отмена корутин и владение ресурсами) и 2 командных правила о границах UI и слоёв. | [architecture.yml](../nur-quality-plugin/src/main/resources/quality/architecture.yml) |
 
 У лёгкого Detekt явный список: полный стандартный конфиг поверх него не подключается.
 
-**Новые предупреждения относительно `.3`:**
+**Новые предупреждения относительно `.4`:**
 
-| Где появляются | Правила |
-|---|---|
-| Быстрый Detekt: исключения и пустые функции | `EmptyFunctionBlock`, `SwallowedException`, `TooGenericExceptionCaught` |
-| Быстрый Detekt: объявления | `DataClassShouldBeImmutable`, `ProtectedMemberInFinalClass`, `UnusedParameter`, `UnusedPrivateClass` |
-| Быстрые проверки Compose | `ModifierMissing`, `MutableStateParam`, `ViewModelForwarding` |
-| С типами: корутины, null и ветвления | `InjectDispatcher`, `NullableToStringCall`, `UnsafeCallOnNullableType`, `NullCheckOnMutableProperty`, `ElseCaseInsteadOfExhaustiveWhen` |
-| С типами: коллекции и объявления | `ArrayPrimitive`, `SpreadOperator`, `UseSumOfInsteadOfFlatMapSize`, `UnnecessaryInnerClass`, `UnusedPrivateProperty` |
+- Без анализа типов: `DeprecatedBlockTag`, `OutdatedDocumentation`, `CognitiveComplexMethod`, `ComplexCondition`, `ComplexInterface`, `CyclomaticComplexMethod`, `LargeClass`, `LongMethod`, `MethodOverloading`, `NestedBlockDepth`, `TooManyFunctions`, `ExceptionRaisedInUnexpectedLocation`, `ComposableParamOrder`, `ContentTrailingLambda`, `LambdaParameterEventTrailing`, `ModifierWithoutDefault`.
+- С анализом типов: `LongParameterList`, `NestedScopeFunctions`, `DontDowncastCollectionTypes`, `UnusedPrivateFunction`.
 
 Для встроенного Reformat выставлены `ij_kotlin_space_before_extend_colon = false`
 и `ij_kotlin_line_break_after_multiline_when_entry = false`. Это приближает IDE к

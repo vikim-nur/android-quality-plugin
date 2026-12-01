@@ -32,6 +32,7 @@ performance:
   SpreadOperator: { active: true, severity: warning }
 potential-bugs:
   active: true
+  DontDowncastCollectionTypes: { active: true, severity: warning }
   ElseCaseInsteadOfExhaustiveWhen: { active: true, severity: warning }
   NullableToStringCall: { active: true, severity: warning }
   NullCheckOnMutableProperty: { active: true, severity: warning }
@@ -50,6 +51,11 @@ potential-bugs:
   UnusedUnaryOperator: { active: true }
 style:
   active: true
+  UnusedPrivateFunction: { active: true, severity: warning }
   UnnecessaryInnerClass: { active: true, severity: warning }
   UnusedPrivateProperty: { active: true, severity: warning }
   UseSumOfInsteadOfFlatMapSize: { active: true, severity: warning }
+complexity:
+  active: true
+  NestedScopeFunctions: { active: true, severity: warning }
+  LongParameterList: { active: true, severity: warning }

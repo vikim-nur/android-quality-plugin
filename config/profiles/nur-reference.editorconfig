@@ -66,3 +66,7 @@ nur_enum_annotation_inline = true
 # Match Studio Reformat to the survey choices for inheritance and when branches.
 ij_kotlin_space_before_extend_colon = false
 ij_kotlin_line_break_after_multiline_when_entry = false
+
+ktlint_standard_condition-wrapping = disabled
+
+ktlint_standard_discouraged-comment-location = disabled

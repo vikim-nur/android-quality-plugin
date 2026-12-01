@@ -14,6 +14,7 @@ empty-blocks:
   EmptyFinallyBlock: { active: true }
 exceptions:
   active: true
+  ExceptionRaisedInUnexpectedLocation: { active: true, severity: warning }
   SwallowedException: { active: true, severity: warning }
   TooGenericExceptionCaught: { active: true, severity: warning }
   NotImplementedDeclaration: { active: true }
@@ -44,6 +45,10 @@ style:
     comments: ['\bTODO\b']
 Compose:
   active: true
+  ModifierWithoutDefault: { active: true, severity: warning }
+  LambdaParameterEventTrailing: { active: true, severity: warning }
+  ContentTrailingLambda: { active: true, severity: warning }
+  ComposableParamOrder: { active: true, severity: warning }
   MutableStateParam: { active: true, severity: warning }
   ViewModelForwarding: { active: true, severity: warning }
   ContentEmitterReturningValues: { active: true }
@@ -60,3 +65,18 @@ Compose:
   StaleRememberUpdatedStateInRemember: { active: true }
   VarsWithoutStateBacking: { active: true }
   InvalidReadOnlyComposable: { active: true }
+comments:
+  active: true
+  OutdatedDocumentation: { active: true, severity: warning }
+  DeprecatedBlockTag: { active: true, severity: warning }
+complexity:
+  active: true
+  TooManyFunctions: { active: true, severity: warning }
+  NestedBlockDepth: { active: true, severity: warning }
+  MethodOverloading: { active: true, severity: warning }
+  LongMethod: { active: true, severity: warning }
+  LargeClass: { active: true, severity: warning }
+  CyclomaticComplexMethod: { active: true, severity: warning }
+  ComplexInterface: { active: true, severity: warning }
+  ComplexCondition: { active: true, severity: warning }
+  CognitiveComplexMethod: { active: true, severity: warning }
