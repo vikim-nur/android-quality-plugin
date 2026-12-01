@@ -12,7 +12,7 @@ class ConditionLayoutRule : Rule(
     RuleId("nur:compact-condition"), About(), usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY),
     visitorModifiers = setOf(VisitorModifier.RunAsLateAsPossible,
         VisitorModifier.RunAfterRule(RuleId("nur:nested-lambda-wrapping"), VisitorModifier.RunAfterRule.Mode.ONLY_WHEN_RUN_AFTER_RULE_IS_LOADED_AND_ENABLED),
-        VisitorModifier.RunAfterRule(RuleId("standard:condition-wrapping"), VisitorModifier.RunAfterRule.Mode.ONLY_WHEN_RUN_AFTER_RULE_IS_LOADED_AND_ENABLED)),
+        VisitorModifier.RunAfterRule(RuleId("standard:condition-wrapping"), VisitorModifier.RunAfterRule.Mode.REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED)),
 ), RuleAutocorrectApproveHandler {
     private var width = 140
     override fun beforeFirstNode(editorConfig: EditorConfig) {
