@@ -105,6 +105,9 @@ internal object ArchitectureTasks {
             }
             out = FileOutputStream(stdout.get().asFile)
             err = FileOutputStream(stderr.get().asFile)
+            // These streams are UTF-8 report files, not the user's terminal.
+            task.systemProperty("stdout.encoding", "UTF-8")
+            task.systemProperty("stderr.encoding", "UTF-8")
             task.standardOutput = out!!
             task.errorOutput = err!!
             task.setArgs(listOf("--analysis-mode", "full", "--fail-on-severity", "Never",
@@ -128,7 +131,7 @@ internal object ArchitectureTasks {
             ManagedQualityFiles.verifyAnalysisHealth(health.get().asFile, nonce, expected,
                 report.get().asFile, stdout.get().asFile, stderr.get().asFile)
             val verified = stdout.get().asFile.readLines().filter { it.startsWith("NUR_PARCEL_VERIFIED\t$nonce\t") }
-            for (record in verified) project.logger.lifecycle("${project.path} — ${record.split('\t')[2]}: методы Parcelable подтверждены в скомпилированном классе.")
+            for (record in verified) project.logger.lifecycle("${project.path} - ${record.split('\t')[2]}: Parcelable methods verified in compiled class.")
             entry?.status = "checked"
             entry?.reason = "Full analysis passed exact-input/compiler-health checks; verified Parcelize diagnostics: ${verified.size}."
             entry?.healthNonce = nonce
