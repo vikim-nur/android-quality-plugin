@@ -17,6 +17,7 @@ TeamArchitecture:
     reportImports: true
 coroutines:
   active: true
+  InjectDispatcher: { active: true, severity: warning }
   SleepInsteadOfDelay: { active: true }
   SuspendFunSwallowedCancellation: { active: true }
   SuspendFunInFinallySection: { active: true }
@@ -25,8 +26,16 @@ exceptions:
   ReturnFromFinally: { active: true }
   ErrorUsageWithThrowable: { active: true }
   ObjectExtendsThrowable: { active: true }
+performance:
+  active: true
+  ArrayPrimitive: { active: true, severity: warning }
+  SpreadOperator: { active: true, severity: warning }
 potential-bugs:
   active: true
+  ElseCaseInsteadOfExhaustiveWhen: { active: true, severity: warning }
+  NullableToStringCall: { active: true, severity: warning }
+  NullCheckOnMutableProperty: { active: true, severity: warning }
+  UnsafeCallOnNullableType: { active: true, severity: warning }
   AvoidReferentialEquality: { active: true }
   CastNullableToNonNullableType: { active: true }
   CharArrayToStringCall: { active: true }
@@ -39,3 +48,8 @@ potential-bugs:
   PropertyUsedBeforeDeclaration: { active: true }
   UnreachableCatchBlock: { active: true }
   UnusedUnaryOperator: { active: true }
+style:
+  active: true
+  UnnecessaryInnerClass: { active: true, severity: warning }
+  UnusedPrivateProperty: { active: true, severity: warning }
+  UseSumOfInsteadOfFlatMapSize: { active: true, severity: warning }

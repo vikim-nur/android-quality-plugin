@@ -7,12 +7,15 @@ coroutines:
   GlobalCoroutineUsage: { active: true }
 empty-blocks:
   active: true
+  EmptyFunctionBlock: { active: true, severity: warning }
   EmptyCatchBlock: { active: true }
   EmptyIfBlock: { active: true }
   EmptyTryBlock: { active: true }
   EmptyFinallyBlock: { active: true }
 exceptions:
   active: true
+  SwallowedException: { active: true, severity: warning }
+  TooGenericExceptionCaught: { active: true, severity: warning }
   NotImplementedDeclaration: { active: true }
   PrintStackTrace: { active: true }
   ThrowingExceptionFromFinally: { active: true }
@@ -31,16 +34,23 @@ potential-bugs:
   UselessPostfixExpression: { active: true }
 style:
   active: true
+  DataClassShouldBeImmutable: { active: true, severity: warning }
+  ProtectedMemberInFinalClass: { active: true, severity: warning }
+  UnusedParameter: { active: true, severity: warning }
+  UnusedPrivateClass: { active: true, severity: warning }
   EqualsNullCall: { active: true }
   ForbiddenComment:
     active: true
     comments: ['\bTODO\b']
 Compose:
   active: true
+  MutableStateParam: { active: true, severity: warning }
+  ViewModelForwarding: { active: true, severity: warning }
   ContentEmitterReturningValues: { active: true }
   ContentSlotReused: { active: true }
   LambdaParameterInRestartableEffect: { active: true }
   ModifierClickableOrder: { active: true }
+  ModifierMissing: { active: true, severity: warning }
   ModifierNotUsedAtRoot: { active: true }
   ModifierReused: { active: true }
   PreviewPublic: { active: true }

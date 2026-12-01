@@ -55,7 +55,7 @@ pluginManagement {
 
 ```kotlin
 plugins {
-    id("kg.nur.quality") version "0.8.0-pilot.3"
+    id("kg.nur.quality") version "0.8.0-pilot.4"
 }
 ```
 

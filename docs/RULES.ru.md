@@ -1,4 +1,4 @@
-# Какие правила работают в версии 0.8.0-pilot.3
+# Какие правила работают в 0.8.0-pilot.4
 
 [Как запустить проверки для проекта, файла или папки](COMMANDS.ru.md).
 
@@ -13,7 +13,7 @@
 | `./gradlew qualityDetekt` | Покажет места для ревью, код не перепишет. Например, `TODO()` упадёт, если до него дойдёт выполнение; комментарий `// TODO` лишь напоминает о незавершённой работе. |
 | `./gradlew qualityArchitecture` | Проверит типы и связи между слоями. Например, если экрану передали `NavController` только ради кнопки «назад», предложит оставить контроллер в графе и передать `onBack`. Если UI или domain напрямую использует DTO из проверяемых пакетов, предложит проверить эту зависимость, а не автоматически заводить копию модели. |
 
-**Что оставили вне повседневной проверки:** не требуем KDoc у каждого публичного метода, не оцениваем код по универсальному пределу длины функции и не требуем `@Immutable` у каждой модели. Широкий `catch` рассматриваем отдельно: он может скрыть отмену корутины, а может обрабатывать ожидаемый сбой. В `.2` выбраны 39 правил Detekt и 13 Compose; из этих 52 правил 34 запускаются без анализа типов и 18 — с типами. Два наших архитектурных правила считаются отдельно.
+В профиле 151 правило: 77 ktlint, 56 Detekt, 16 Compose и 2 архитектурных. После `.3` включены удаление неиспользуемых импортов и 20 предупреждений для ревью. Например, широкий `catch` теперь виден в отчёте: проверяющий решает, оправдан ли он в этом месте. Отсутствие `modifier` тоже повод посмотреть на API компонента, а не требование переписать каждый экран.
 
 **Примеры: зачем нужны эти проверки**
 
@@ -50,7 +50,8 @@
 | Выключены, работают наши варианты | `wrapping`, `class-signature`, `chain-method-continuation`, `blank-line-between-when-conditions`, `trailing-comma-on-call-site`, `trailing-comma-on-declaration-site` | Переносы, оформление класса, цепочек, веток `when` и запятых регулируются более узкими правилами ниже. |
 | Выключены | `when-entry-bracing`, `multiline-if-else`, `function-expression-body`, `no-empty-class-body`, `no-unit-return`, `mixed-condition-operators` | Эти правила не требуют менять форму выражения или объявления. |
 | Выключены | `function-naming`, `class-naming`, `property-naming`, `backing-property-naming`, `enum-entry-name-case`, `package-name`, `filename` | Эти проверки имён не применяются. |
-| Выключены | `no-unused-imports`, `no-wildcard-imports` | Эти два правила не проверяют импорты. Порядок импортов — отдельная настройка. |
+| Включено | `no-unused-imports` | Проверка указывает на неиспользуемый импорт, форматер удаляет его. |
+| Выключено | `no-wildcard-imports` | Запрета на `import ….*` нет. Порядок импортов — отдельная настройка. |
 | Выключены | `colon-spacing`, `annotation`, `enum-wrapping`, `spacing-between-declarations-with-annotations` | Выбран свой вариант двоеточия и раскладки аннотаций enum. |
 | По умолчанию | Остальные стандартные правила | В учебном файле видны, например, `op-spacing`, `comma-spacing`, `indent` и `no-semi`. |
 
@@ -81,10 +82,21 @@
 
 | Команда | Что входит | Где полный список |
 |---|---|---|
-| `qualityDetekt` | 21 проверка Kotlin и 13 Compose без анализа типов. Например: пустой `catch`, вызов `TODO()`, потерянный `Modifier`. | [detekt.yml](../nur-quality-plugin/src/main/resources/quality/detekt.yml) |
-| `qualityArchitecture` | 18 встроенных правил с типами (в том числе отмена корутин и владение ресурсами) и 2 командных правила о границах UI и слоёв. | [architecture.yml](../nur-quality-plugin/src/main/resources/quality/architecture.yml) |
+| `qualityDetekt` | 28 проверок Kotlin и 16 Compose без анализа типов. Например: пустой `catch`, вызов `TODO()`, потерянный `Modifier`. | [detekt.yml](../nur-quality-plugin/src/main/resources/quality/detekt.yml) |
+| `qualityArchitecture` | 28 встроенных правил с типами (в том числе отмена корутин и владение ресурсами) и 2 командных правила о границах UI и слоёв. | [architecture.yml](../nur-quality-plugin/src/main/resources/quality/architecture.yml) |
 
 У лёгкого Detekt явный список: полный стандартный конфиг поверх него не подключается.
+
+**Новые предупреждения относительно `.3`:**
+
+| Где появляются | Правила |
+|---|---|
+| Быстрый Detekt: исключения и пустые функции | `EmptyFunctionBlock`, `SwallowedException`, `TooGenericExceptionCaught` |
+| Быстрый Detekt: объявления | `DataClassShouldBeImmutable`, `ProtectedMemberInFinalClass`, `UnusedParameter`, `UnusedPrivateClass` |
+| Быстрые проверки Compose | `ModifierMissing`, `MutableStateParam`, `ViewModelForwarding` |
+| С типами: корутины, null и ветвления | `InjectDispatcher`, `NullableToStringCall`, `UnsafeCallOnNullableType`, `NullCheckOnMutableProperty`, `ElseCaseInsteadOfExhaustiveWhen` |
+| С типами: коллекции и объявления | `ArrayPrimitive`, `SpreadOperator`, `UseSumOfInsteadOfFlatMapSize`, `UnnecessaryInnerClass`, `UnusedPrivateProperty` |
+
 Для встроенного Reformat выставлены `ij_kotlin_space_before_extend_colon = false`
 и `ij_kotlin_line_break_after_multiline_when_entry = false`. Это приближает IDE к
 выбранному стилю, но не заменяет проверку ktlint: остаются расхождения у двоеточий
