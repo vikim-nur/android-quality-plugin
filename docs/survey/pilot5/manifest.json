@@ -1,0 +1,2103 @@
+{
+  "baseCommit": "a99abe6f222f6b95ab563c22554a77f7092d2af3",
+  "base": "0.8.0-pilot.5",
+  "engines": {
+    "ktlint": "1.8.0",
+    "detekt": "2.0.0-alpha.6",
+    "compose": "0.6.8"
+  },
+  "catalog": "a5f17f6b59c218b34b083b1b4454b2d8d12861dba1cadf6e566e7e3966d7d000",
+  "questionnaire": "a67da5d4113ce1ed98fe093b2d60b790351ceec5c65b31418763634df7239927",
+  "files": {
+    "config/profiles/nur-reference.editorconfig": "debadf4c8c9609d2542d91f0075eabe9708911416611c4b8983c420cf0c3920c",
+    "nur-quality-plugin/src/main/resources/quality/detekt.yml": "45b1f63a14405d547feae11c1fda5766d4c8c5e758af90ea23c62c5caebc0b5c",
+    "nur-quality-plugin/src/main/resources/quality/architecture.yml": "9e9e6e7058d28b01746871bf4dcc66706294467926692d419a253a8bac4589e4",
+    "nur-quality-plugin/src/main/resources/quality/versions.properties": "963d33bfaf127766a67cc0b686250c4107ae537aeb0f441402b5546b04085211"
+  },
+  "rules": {
+    "detekt:comments.AbsentOrWrongFileLicense": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "AbsentOrWrongFileLicense",
+      "base": false
+    },
+    "detekt:comments.DeprecatedBlockTag": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "DeprecatedBlockTag",
+      "base": true
+    },
+    "detekt:comments.DocumentationOverPrivateFunction": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "DocumentationOverPrivateFunction",
+      "base": false
+    },
+    "detekt:comments.DocumentationOverPrivateProperty": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "DocumentationOverPrivateProperty",
+      "base": false
+    },
+    "detekt:comments.EndOfSentenceFormat": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "EndOfSentenceFormat",
+      "base": false
+    },
+    "detekt:comments.KDocReferencesNonPublicProperty": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "KDocReferencesNonPublicProperty",
+      "base": false
+    },
+    "detekt:comments.OutdatedDocumentation": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "OutdatedDocumentation",
+      "base": true
+    },
+    "detekt:comments.UndocumentedPublicClass": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "UndocumentedPublicClass",
+      "base": false
+    },
+    "detekt:comments.UndocumentedPublicFunction": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "UndocumentedPublicFunction",
+      "base": false
+    },
+    "detekt:comments.UndocumentedPublicProperty": {
+      "file": "detekt.yml",
+      "group": "comments",
+      "name": "UndocumentedPublicProperty",
+      "base": false
+    },
+    "detekt:complexity.CognitiveComplexMethod": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "CognitiveComplexMethod",
+      "base": true
+    },
+    "detekt:complexity.ComplexCondition": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "ComplexCondition",
+      "base": true
+    },
+    "detekt:complexity.ComplexInterface": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "ComplexInterface",
+      "base": true
+    },
+    "detekt:complexity.CyclomaticComplexMethod": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "CyclomaticComplexMethod",
+      "base": true
+    },
+    "detekt:complexity.LabeledExpression": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "LabeledExpression",
+      "base": false
+    },
+    "detekt:complexity.LargeClass": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "LargeClass",
+      "base": true
+    },
+    "detekt:complexity.LongMethod": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "LongMethod",
+      "base": true
+    },
+    "detekt:complexity.LongParameterList": {
+      "file": "architecture.yml",
+      "group": "complexity",
+      "name": "LongParameterList",
+      "base": true
+    },
+    "detekt:complexity.MethodOverloading": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "MethodOverloading",
+      "base": true
+    },
+    "detekt:complexity.NamedArguments": {
+      "file": "architecture.yml",
+      "group": "complexity",
+      "name": "NamedArguments",
+      "base": false
+    },
+    "detekt:complexity.NestedBlockDepth": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "NestedBlockDepth",
+      "base": true
+    },
+    "detekt:complexity.NestedScopeFunctions": {
+      "file": "architecture.yml",
+      "group": "complexity",
+      "name": "NestedScopeFunctions",
+      "base": true
+    },
+    "detekt:complexity.ReplaceSafeCallChainWithRun": {
+      "file": "architecture.yml",
+      "group": "complexity",
+      "name": "ReplaceSafeCallChainWithRun",
+      "base": false
+    },
+    "detekt:complexity.StringLiteralDuplication": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "StringLiteralDuplication",
+      "base": false
+    },
+    "detekt:complexity.TooManyFunctions": {
+      "file": "detekt.yml",
+      "group": "complexity",
+      "name": "TooManyFunctions",
+      "base": true
+    },
+    "detekt:coroutines.CoroutineLaunchedInTestWithoutRunTest": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "CoroutineLaunchedInTestWithoutRunTest",
+      "base": false
+    },
+    "detekt:coroutines.GlobalCoroutineUsage": {
+      "file": "detekt.yml",
+      "group": "coroutines",
+      "name": "GlobalCoroutineUsage",
+      "base": true
+    },
+    "detekt:coroutines.InjectDispatcher": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "InjectDispatcher",
+      "base": true
+    },
+    "detekt:coroutines.RedundantSuspendModifier": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "RedundantSuspendModifier",
+      "base": false
+    },
+    "detekt:coroutines.SleepInsteadOfDelay": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "SleepInsteadOfDelay",
+      "base": true
+    },
+    "detekt:coroutines.SuspendFunInFinallySection": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "SuspendFunInFinallySection",
+      "base": true
+    },
+    "detekt:coroutines.SuspendFunSwallowedCancellation": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "SuspendFunSwallowedCancellation",
+      "base": true
+    },
+    "detekt:coroutines.SuspendFunWithCoroutineScopeReceiver": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "SuspendFunWithCoroutineScopeReceiver",
+      "base": false
+    },
+    "detekt:coroutines.SuspendFunWithFlowReturnType": {
+      "file": "architecture.yml",
+      "group": "coroutines",
+      "name": "SuspendFunWithFlowReturnType",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyCatchBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyCatchBlock",
+      "base": true
+    },
+    "detekt:empty-blocks.EmptyClassBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyClassBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyDefaultConstructor": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyDefaultConstructor",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyDoWhileBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyDoWhileBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyElseBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyElseBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyFinallyBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyFinallyBlock",
+      "base": true
+    },
+    "detekt:empty-blocks.EmptyForBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyForBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyFunctionBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyFunctionBlock",
+      "base": true
+    },
+    "detekt:empty-blocks.EmptyIfBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyIfBlock",
+      "base": true
+    },
+    "detekt:empty-blocks.EmptyInitBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyInitBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyKotlinFile": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyKotlinFile",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptySecondaryConstructor": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptySecondaryConstructor",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyTryBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyTryBlock",
+      "base": true
+    },
+    "detekt:empty-blocks.EmptyWhenBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyWhenBlock",
+      "base": false
+    },
+    "detekt:empty-blocks.EmptyWhileBlock": {
+      "file": "detekt.yml",
+      "group": "empty-blocks",
+      "name": "EmptyWhileBlock",
+      "base": false
+    },
+    "detekt:exceptions.ErrorUsageWithThrowable": {
+      "file": "architecture.yml",
+      "group": "exceptions",
+      "name": "ErrorUsageWithThrowable",
+      "base": true
+    },
+    "detekt:exceptions.ExceptionRaisedInUnexpectedLocation": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "ExceptionRaisedInUnexpectedLocation",
+      "base": true
+    },
+    "detekt:exceptions.InstanceOfCheckForException": {
+      "file": "architecture.yml",
+      "group": "exceptions",
+      "name": "InstanceOfCheckForException",
+      "base": false
+    },
+    "detekt:exceptions.NotImplementedDeclaration": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "NotImplementedDeclaration",
+      "base": true
+    },
+    "detekt:exceptions.ObjectExtendsThrowable": {
+      "file": "architecture.yml",
+      "group": "exceptions",
+      "name": "ObjectExtendsThrowable",
+      "base": true
+    },
+    "detekt:exceptions.PrintStackTrace": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "PrintStackTrace",
+      "base": true
+    },
+    "detekt:exceptions.RethrowCaughtException": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "RethrowCaughtException",
+      "base": true
+    },
+    "detekt:exceptions.ReturnFromFinally": {
+      "file": "architecture.yml",
+      "group": "exceptions",
+      "name": "ReturnFromFinally",
+      "base": true
+    },
+    "detekt:exceptions.SwallowedException": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "SwallowedException",
+      "base": true
+    },
+    "detekt:exceptions.ThrowingExceptionFromFinally": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "ThrowingExceptionFromFinally",
+      "base": true
+    },
+    "detekt:exceptions.ThrowingExceptionInMain": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "ThrowingExceptionInMain",
+      "base": false
+    },
+    "detekt:exceptions.ThrowingExceptionsWithoutMessageOrCause": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "ThrowingExceptionsWithoutMessageOrCause",
+      "base": false
+    },
+    "detekt:exceptions.ThrowingNewInstanceOfSameException": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "ThrowingNewInstanceOfSameException",
+      "base": true
+    },
+    "detekt:exceptions.TooGenericExceptionCaught": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "TooGenericExceptionCaught",
+      "base": true
+    },
+    "detekt:exceptions.TooGenericExceptionThrown": {
+      "file": "detekt.yml",
+      "group": "exceptions",
+      "name": "TooGenericExceptionThrown",
+      "base": false
+    },
+    "detekt:naming.BooleanPropertyNaming": {
+      "file": "architecture.yml",
+      "group": "naming",
+      "name": "BooleanPropertyNaming",
+      "base": false
+    },
+    "detekt:naming.ClassNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "ClassNaming",
+      "base": false
+    },
+    "detekt:naming.ConstructorParameterNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "ConstructorParameterNaming",
+      "base": false
+    },
+    "detekt:naming.EnumNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "EnumNaming",
+      "base": false
+    },
+    "detekt:naming.ForbiddenClassName": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "ForbiddenClassName",
+      "base": false
+    },
+    "detekt:naming.FunctionNameMaxLength": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "FunctionNameMaxLength",
+      "base": false
+    },
+    "detekt:naming.FunctionNameMinLength": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "FunctionNameMinLength",
+      "base": false
+    },
+    "detekt:naming.FunctionNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "FunctionNaming",
+      "base": false
+    },
+    "detekt:naming.FunctionParameterNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "FunctionParameterNaming",
+      "base": false
+    },
+    "detekt:naming.InvalidPackageDeclaration": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "InvalidPackageDeclaration",
+      "base": false
+    },
+    "detekt:naming.LambdaParameterNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "LambdaParameterNaming",
+      "base": false
+    },
+    "detekt:naming.MatchingDeclarationName": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "MatchingDeclarationName",
+      "base": false
+    },
+    "detekt:naming.MemberNameEqualsClassName": {
+      "file": "architecture.yml",
+      "group": "naming",
+      "name": "MemberNameEqualsClassName",
+      "base": false
+    },
+    "detekt:naming.NoNameShadowing": {
+      "file": "architecture.yml",
+      "group": "naming",
+      "name": "NoNameShadowing",
+      "base": false
+    },
+    "detekt:naming.NonBooleanPropertyPrefixedWithIs": {
+      "file": "architecture.yml",
+      "group": "naming",
+      "name": "NonBooleanPropertyPrefixedWithIs",
+      "base": false
+    },
+    "detekt:naming.ObjectPropertyNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "ObjectPropertyNaming",
+      "base": false
+    },
+    "detekt:naming.PackageNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "PackageNaming",
+      "base": false
+    },
+    "detekt:naming.TopLevelPropertyNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "TopLevelPropertyNaming",
+      "base": false
+    },
+    "detekt:naming.VariableMaxLength": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "VariableMaxLength",
+      "base": false
+    },
+    "detekt:naming.VariableMinLength": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "VariableMinLength",
+      "base": false
+    },
+    "detekt:naming.VariableNaming": {
+      "file": "detekt.yml",
+      "group": "naming",
+      "name": "VariableNaming",
+      "base": false
+    },
+    "detekt:performance.ArrayPrimitive": {
+      "file": "architecture.yml",
+      "group": "performance",
+      "name": "ArrayPrimitive",
+      "base": true
+    },
+    "detekt:performance.CouldBeSequence": {
+      "file": "architecture.yml",
+      "group": "performance",
+      "name": "CouldBeSequence",
+      "base": false
+    },
+    "detekt:performance.ForEachOnRange": {
+      "file": "detekt.yml",
+      "group": "performance",
+      "name": "ForEachOnRange",
+      "base": false
+    },
+    "detekt:performance.SpreadOperator": {
+      "file": "architecture.yml",
+      "group": "performance",
+      "name": "SpreadOperator",
+      "base": true
+    },
+    "detekt:performance.UnnecessaryInitOnArray": {
+      "file": "detekt.yml",
+      "group": "performance",
+      "name": "UnnecessaryInitOnArray",
+      "base": false
+    },
+    "detekt:performance.UnnecessaryPartOfBinaryExpression": {
+      "file": "detekt.yml",
+      "group": "performance",
+      "name": "UnnecessaryPartOfBinaryExpression",
+      "base": false
+    },
+    "detekt:performance.UnnecessaryTemporaryInstantiation": {
+      "file": "detekt.yml",
+      "group": "performance",
+      "name": "UnnecessaryTemporaryInstantiation",
+      "base": false
+    },
+    "detekt:performance.UnnecessaryTypeCasting": {
+      "file": "detekt.yml",
+      "group": "performance",
+      "name": "UnnecessaryTypeCasting",
+      "base": false
+    },
+    "detekt:potential-bugs.AvoidReferentialEquality": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "AvoidReferentialEquality",
+      "base": true
+    },
+    "detekt:potential-bugs.CastNullableToNonNullableType": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "CastNullableToNonNullableType",
+      "base": true
+    },
+    "detekt:potential-bugs.CastToNullableType": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "CastToNullableType",
+      "base": false
+    },
+    "detekt:potential-bugs.CharArrayToStringCall": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "CharArrayToStringCall",
+      "base": true
+    },
+    "detekt:potential-bugs.Deprecation": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "Deprecation",
+      "base": false
+    },
+    "detekt:potential-bugs.DontDowncastCollectionTypes": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "DontDowncastCollectionTypes",
+      "base": true
+    },
+    "detekt:potential-bugs.DoubleMutabilityForCollection": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "DoubleMutabilityForCollection",
+      "base": false
+    },
+    "detekt:potential-bugs.ElseCaseInsteadOfExhaustiveWhen": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "ElseCaseInsteadOfExhaustiveWhen",
+      "base": true
+    },
+    "detekt:potential-bugs.EqualsAlwaysReturnsTrueOrFalse": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "EqualsAlwaysReturnsTrueOrFalse",
+      "base": true
+    },
+    "detekt:potential-bugs.EqualsWithHashCodeExist": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "EqualsWithHashCodeExist",
+      "base": true
+    },
+    "detekt:potential-bugs.ExitOutsideMain": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "ExitOutsideMain",
+      "base": true
+    },
+    "detekt:potential-bugs.ExplicitGarbageCollectionCall": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "ExplicitGarbageCollectionCall",
+      "base": true
+    },
+    "detekt:potential-bugs.HasPlatformType": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "HasPlatformType",
+      "base": false
+    },
+    "detekt:potential-bugs.IgnoredReturnValue": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "IgnoredReturnValue",
+      "base": true
+    },
+    "detekt:potential-bugs.ImplicitDefaultLocale": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "ImplicitDefaultLocale",
+      "base": true
+    },
+    "detekt:potential-bugs.ImplicitUnitReturnType": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "ImplicitUnitReturnType",
+      "base": false
+    },
+    "detekt:potential-bugs.InvalidRange": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "InvalidRange",
+      "base": true
+    },
+    "detekt:potential-bugs.IteratorHasNextCallsNextMethod": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "IteratorHasNextCallsNextMethod",
+      "base": true
+    },
+    "detekt:potential-bugs.IteratorNotThrowingNoSuchElementException": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "IteratorNotThrowingNoSuchElementException",
+      "base": true
+    },
+    "detekt:potential-bugs.LateinitUsage": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "LateinitUsage",
+      "base": false
+    },
+    "detekt:potential-bugs.MapGetWithNotNullAssertionOperator": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "MapGetWithNotNullAssertionOperator",
+      "base": true
+    },
+    "detekt:potential-bugs.MissingPackageDeclaration": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "MissingPackageDeclaration",
+      "base": false
+    },
+    "detekt:potential-bugs.MissingSuperCall": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "MissingSuperCall",
+      "base": true
+    },
+    "detekt:potential-bugs.MissingUseCall": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "MissingUseCall",
+      "base": true
+    },
+    "detekt:potential-bugs.NullCheckOnMutableProperty": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "NullCheckOnMutableProperty",
+      "base": true
+    },
+    "detekt:potential-bugs.NullableToStringCall": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "NullableToStringCall",
+      "base": true
+    },
+    "detekt:potential-bugs.PropertyUsedBeforeDeclaration": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "PropertyUsedBeforeDeclaration",
+      "base": true
+    },
+    "detekt:potential-bugs.UnconditionalJumpStatementInLoop": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "UnconditionalJumpStatementInLoop",
+      "base": true
+    },
+    "detekt:potential-bugs.UnnamedParameterUse": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnnamedParameterUse",
+      "base": false
+    },
+    "detekt:potential-bugs.UnnecessaryNotNullCheck": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnnecessaryNotNullCheck",
+      "base": false
+    },
+    "detekt:potential-bugs.UnnecessaryNotNullOperator": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnnecessaryNotNullOperator",
+      "base": false
+    },
+    "detekt:potential-bugs.UnnecessarySafeCall": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnnecessarySafeCall",
+      "base": false
+    },
+    "detekt:potential-bugs.UnreachableCatchBlock": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnreachableCatchBlock",
+      "base": true
+    },
+    "detekt:potential-bugs.UnreachableCode": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnreachableCode",
+      "base": false
+    },
+    "detekt:potential-bugs.UnsafeCallOnNullableType": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnsafeCallOnNullableType",
+      "base": true
+    },
+    "detekt:potential-bugs.UnsafeCast": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnsafeCast",
+      "base": false
+    },
+    "detekt:potential-bugs.UnusedUnaryOperator": {
+      "file": "architecture.yml",
+      "group": "potential-bugs",
+      "name": "UnusedUnaryOperator",
+      "base": true
+    },
+    "detekt:potential-bugs.UselessPostfixExpression": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "UselessPostfixExpression",
+      "base": true
+    },
+    "detekt:potential-bugs.WrongEqualsTypeParameter": {
+      "file": "detekt.yml",
+      "group": "potential-bugs",
+      "name": "WrongEqualsTypeParameter",
+      "base": true
+    },
+    "detekt:style.AbstractClassCanBeConcreteClass": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "AbstractClassCanBeConcreteClass",
+      "base": false
+    },
+    "detekt:style.AbstractClassCanBeInterface": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "AbstractClassCanBeInterface",
+      "base": false
+    },
+    "detekt:style.AlsoCouldBeApply": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "AlsoCouldBeApply",
+      "base": false
+    },
+    "detekt:style.BracesOnIfStatements": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "BracesOnIfStatements",
+      "base": false
+    },
+    "detekt:style.BracesOnWhenStatements": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "BracesOnWhenStatements",
+      "base": false
+    },
+    "detekt:style.CanBeNonNullable": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "CanBeNonNullable",
+      "base": false
+    },
+    "detekt:style.CascadingCallWrapping": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "CascadingCallWrapping",
+      "base": false
+    },
+    "detekt:style.ClassOrdering": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ClassOrdering",
+      "base": false
+    },
+    "detekt:style.CollapsibleIfStatements": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "CollapsibleIfStatements",
+      "base": false
+    },
+    "detekt:style.DataClassContainsFunctions": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "DataClassContainsFunctions",
+      "base": false
+    },
+    "detekt:style.DataClassShouldBeImmutable": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "DataClassShouldBeImmutable",
+      "base": true
+    },
+    "detekt:style.DestructuringDeclarationWithTooManyEntries": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "DestructuringDeclarationWithTooManyEntries",
+      "base": false
+    },
+    "detekt:style.DoubleNegativeExpression": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "DoubleNegativeExpression",
+      "base": false
+    },
+    "detekt:style.DoubleNegativeLambda": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "DoubleNegativeLambda",
+      "base": false
+    },
+    "detekt:style.EqualsNullCall": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "EqualsNullCall",
+      "base": true
+    },
+    "detekt:style.EqualsOnSignatureLine": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "EqualsOnSignatureLine",
+      "base": false
+    },
+    "detekt:style.ExplicitCollectionElementAccessMethod": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ExplicitCollectionElementAccessMethod",
+      "base": false
+    },
+    "detekt:style.ExplicitItLambdaMultipleParameters": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ExplicitItLambdaMultipleParameters",
+      "base": false
+    },
+    "detekt:style.ExplicitItLambdaParameter": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ExplicitItLambdaParameter",
+      "base": false
+    },
+    "detekt:style.ExpressionBodySyntax": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ExpressionBodySyntax",
+      "base": false
+    },
+    "detekt:style.ForbiddenAnnotation": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ForbiddenAnnotation",
+      "base": false
+    },
+    "detekt:style.ForbiddenComment": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ForbiddenComment",
+      "base": true
+    },
+    "detekt:style.ForbiddenImport": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ForbiddenImport",
+      "base": false
+    },
+    "detekt:style.ForbiddenMethodCall": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ForbiddenMethodCall",
+      "base": false
+    },
+    "detekt:style.ForbiddenNamedParam": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ForbiddenNamedParam",
+      "base": false
+    },
+    "detekt:style.ForbiddenOptIn": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ForbiddenOptIn",
+      "base": false
+    },
+    "detekt:style.ForbiddenSuppress": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ForbiddenSuppress",
+      "base": false
+    },
+    "detekt:style.ForbiddenVoid": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ForbiddenVoid",
+      "base": false
+    },
+    "detekt:style.FunctionOnlyReturningConstant": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "FunctionOnlyReturningConstant",
+      "base": false
+    },
+    "detekt:style.LoopWithTooManyJumpStatements": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "LoopWithTooManyJumpStatements",
+      "base": false
+    },
+    "detekt:style.MagicNumber": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "MagicNumber",
+      "base": false
+    },
+    "detekt:style.MandatoryBracesLoops": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "MandatoryBracesLoops",
+      "base": false
+    },
+    "detekt:style.MaxChainedCallsOnSameLine": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "MaxChainedCallsOnSameLine",
+      "base": false
+    },
+    "detekt:style.MaxLineLength": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "MaxLineLength",
+      "base": false
+    },
+    "detekt:style.MayBeConstant": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "MayBeConstant",
+      "base": false
+    },
+    "detekt:style.ModifierOrder": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ModifierOrder",
+      "base": false
+    },
+    "detekt:style.MultilineLambdaItParameter": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "MultilineLambdaItParameter",
+      "base": false
+    },
+    "detekt:style.MultilineRawStringIndentation": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "MultilineRawStringIndentation",
+      "base": false
+    },
+    "detekt:style.NestedClassesVisibility": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "NestedClassesVisibility",
+      "base": false
+    },
+    "detekt:style.NewLineAtEndOfFile": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "NewLineAtEndOfFile",
+      "base": false
+    },
+    "detekt:style.NoTabs": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "NoTabs",
+      "base": false
+    },
+    "detekt:style.NullableBooleanCheck": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "NullableBooleanCheck",
+      "base": false
+    },
+    "detekt:style.ObjectLiteralToLambda": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "ObjectLiteralToLambda",
+      "base": false
+    },
+    "detekt:style.OptionalAbstractKeyword": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "OptionalAbstractKeyword",
+      "base": false
+    },
+    "detekt:style.OptionalUnit": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "OptionalUnit",
+      "base": false
+    },
+    "detekt:style.ProtectedMemberInFinalClass": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ProtectedMemberInFinalClass",
+      "base": true
+    },
+    "detekt:style.RangeUntilInsteadOfRangeTo": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "RangeUntilInsteadOfRangeTo",
+      "base": false
+    },
+    "detekt:style.RedundantConstructorKeyword": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "RedundantConstructorKeyword",
+      "base": false
+    },
+    "detekt:style.RedundantExplicitType": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "RedundantExplicitType",
+      "base": false
+    },
+    "detekt:style.RedundantHigherOrderMapUsage": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "RedundantHigherOrderMapUsage",
+      "base": false
+    },
+    "detekt:style.RedundantVisibilityModifier": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "RedundantVisibilityModifier",
+      "base": false
+    },
+    "detekt:style.ReturnCount": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ReturnCount",
+      "base": false
+    },
+    "detekt:style.SafeCast": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "SafeCast",
+      "base": false
+    },
+    "detekt:style.SerialVersionUIDInSerializableClass": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "SerialVersionUIDInSerializableClass",
+      "base": false
+    },
+    "detekt:style.SpacingAfterPackageAndImports": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "SpacingAfterPackageAndImports",
+      "base": false
+    },
+    "detekt:style.StringShouldBeRawString": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "StringShouldBeRawString",
+      "base": false
+    },
+    "detekt:style.ThrowsCount": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "ThrowsCount",
+      "base": false
+    },
+    "detekt:style.TrailingWhitespace": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "TrailingWhitespace",
+      "base": false
+    },
+    "detekt:style.TrimMultilineRawString": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "TrimMultilineRawString",
+      "base": false
+    },
+    "detekt:style.UnderscoresInNumericLiterals": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnderscoresInNumericLiterals",
+      "base": false
+    },
+    "detekt:style.UnnecessaryAny": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryAny",
+      "base": false
+    },
+    "detekt:style.UnnecessaryApply": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryApply",
+      "base": false
+    },
+    "detekt:style.UnnecessaryBackticks": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnnecessaryBackticks",
+      "base": false
+    },
+    "detekt:style.UnnecessaryBracesAroundTrailingLambda": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryBracesAroundTrailingLambda",
+      "base": false
+    },
+    "detekt:style.UnnecessaryFilter": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryFilter",
+      "base": false
+    },
+    "detekt:style.UnnecessaryFullyQualifiedName": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryFullyQualifiedName",
+      "base": false
+    },
+    "detekt:style.UnnecessaryInheritance": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnnecessaryInheritance",
+      "base": false
+    },
+    "detekt:style.UnnecessaryInnerClass": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryInnerClass",
+      "base": true
+    },
+    "detekt:style.UnnecessaryLet": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryLet",
+      "base": false
+    },
+    "detekt:style.UnnecessaryParentheses": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnnecessaryParentheses",
+      "base": false
+    },
+    "detekt:style.UnnecessaryReversed": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnnecessaryReversed",
+      "base": false
+    },
+    "detekt:style.UnusedImport": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnusedImport",
+      "base": false
+    },
+    "detekt:style.UnusedParameter": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnusedParameter",
+      "base": true
+    },
+    "detekt:style.UnusedPrivateClass": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UnusedPrivateClass",
+      "base": true
+    },
+    "detekt:style.UnusedPrivateFunction": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnusedPrivateFunction",
+      "base": true
+    },
+    "detekt:style.UnusedPrivateProperty": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnusedPrivateProperty",
+      "base": true
+    },
+    "detekt:style.UnusedVariable": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UnusedVariable",
+      "base": false
+    },
+    "detekt:style.UseAnyOrNoneInsteadOfFind": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseAnyOrNoneInsteadOfFind",
+      "base": false
+    },
+    "detekt:style.UseArrayLiteralsInAnnotations": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UseArrayLiteralsInAnnotations",
+      "base": false
+    },
+    "detekt:style.UseCheckNotNull": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseCheckNotNull",
+      "base": false
+    },
+    "detekt:style.UseCheckOrError": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseCheckOrError",
+      "base": false
+    },
+    "detekt:style.UseDataClass": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseDataClass",
+      "base": false
+    },
+    "detekt:style.UseEmptyCounterpart": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseEmptyCounterpart",
+      "base": false
+    },
+    "detekt:style.UseIfEmptyOrIfBlank": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseIfEmptyOrIfBlank",
+      "base": false
+    },
+    "detekt:style.UseIfInsteadOfWhen": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UseIfInsteadOfWhen",
+      "base": false
+    },
+    "detekt:style.UseIsNullOrEmpty": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseIsNullOrEmpty",
+      "base": false
+    },
+    "detekt:style.UseLet": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UseLet",
+      "base": false
+    },
+    "detekt:style.UseOrEmpty": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseOrEmpty",
+      "base": false
+    },
+    "detekt:style.UseRequire": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseRequire",
+      "base": false
+    },
+    "detekt:style.UseRequireNotNull": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseRequireNotNull",
+      "base": false
+    },
+    "detekt:style.UseSumOfInsteadOfFlatMapSize": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UseSumOfInsteadOfFlatMapSize",
+      "base": true
+    },
+    "detekt:style.UselessCallOnNotNull": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "UselessCallOnNotNull",
+      "base": false
+    },
+    "detekt:style.UtilityClassWithPublicConstructor": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "UtilityClassWithPublicConstructor",
+      "base": false
+    },
+    "detekt:style.VarCouldBeVal": {
+      "file": "architecture.yml",
+      "group": "style",
+      "name": "VarCouldBeVal",
+      "base": false
+    },
+    "detekt:style.WildcardImport": {
+      "file": "detekt.yml",
+      "group": "style",
+      "name": "WildcardImport",
+      "base": false
+    },
+    "detekt:Compose.ComposableAnnotationNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ComposableAnnotationNaming",
+      "base": false
+    },
+    "detekt:Compose.ComposableNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ComposableNaming",
+      "base": false
+    },
+    "detekt:Compose.ComposableNestingDepth": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ComposableNestingDepth",
+      "base": false
+    },
+    "detekt:Compose.ComposableParamOrder": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ComposableParamOrder",
+      "base": true
+    },
+    "detekt:Compose.CompositionLocalAllowlist": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "CompositionLocalAllowlist",
+      "base": false
+    },
+    "detekt:Compose.CompositionLocalNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "CompositionLocalNaming",
+      "base": false
+    },
+    "detekt:Compose.ConditionHoist": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ConditionHoist",
+      "base": false
+    },
+    "detekt:Compose.ContentEmitterReturningValues": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ContentEmitterReturningValues",
+      "base": true
+    },
+    "detekt:Compose.ContentSlotReused": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ContentSlotReused",
+      "base": true
+    },
+    "detekt:Compose.ContentTrailingLambda": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ContentTrailingLambda",
+      "base": true
+    },
+    "detekt:Compose.DefaultsVisibility": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "DefaultsVisibility",
+      "base": false
+    },
+    "detekt:Compose.InvalidReadOnlyComposable": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "InvalidReadOnlyComposable",
+      "base": true
+    },
+    "detekt:Compose.LambdaParameterEventTrailing": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "LambdaParameterEventTrailing",
+      "base": true
+    },
+    "detekt:Compose.LambdaParameterInRestartableEffect": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "LambdaParameterInRestartableEffect",
+      "base": true
+    },
+    "detekt:Compose.Material2": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "Material2",
+      "base": false
+    },
+    "detekt:Compose.MissingNonRestartableComposable": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MissingNonRestartableComposable",
+      "base": false
+    },
+    "detekt:Compose.MissingReadOnlyComposable": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MissingReadOnlyComposable",
+      "base": false
+    },
+    "detekt:Compose.ModifierClickableOrder": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierClickableOrder",
+      "base": true
+    },
+    "detekt:Compose.ModifierComposed": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierComposed",
+      "base": false
+    },
+    "detekt:Compose.ModifierMissing": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierMissing",
+      "base": true
+    },
+    "detekt:Compose.ModifierNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierNaming",
+      "base": false
+    },
+    "detekt:Compose.ModifierNotUsedAtRoot": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierNotUsedAtRoot",
+      "base": true
+    },
+    "detekt:Compose.ModifierReused": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierReused",
+      "base": true
+    },
+    "detekt:Compose.ModifierShouldBeForwardedToEveryBranch": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierShouldBeForwardedToEveryBranch",
+      "base": true
+    },
+    "detekt:Compose.ModifierWithoutDefault": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ModifierWithoutDefault",
+      "base": true
+    },
+    "detekt:Compose.MultipleEmitters": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MultipleEmitters",
+      "base": false
+    },
+    "detekt:Compose.MutableParams": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MutableParams",
+      "base": false
+    },
+    "detekt:Compose.MutableStateAutoboxing": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MutableStateAutoboxing",
+      "base": false
+    },
+    "detekt:Compose.MutableStateParam": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "MutableStateParam",
+      "base": true
+    },
+    "detekt:Compose.ParameterNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ParameterNaming",
+      "base": false
+    },
+    "detekt:Compose.PreviewAnnotationNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "PreviewAnnotationNaming",
+      "base": false
+    },
+    "detekt:Compose.PreviewNaming": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "PreviewNaming",
+      "base": false
+    },
+    "detekt:Compose.PreviewPublic": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "PreviewPublic",
+      "base": true
+    },
+    "detekt:Compose.RememberContentMissing": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "RememberContentMissing",
+      "base": true
+    },
+    "detekt:Compose.RememberMissing": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "RememberMissing",
+      "base": true
+    },
+    "detekt:Compose.StaleRememberUpdatedStateInRemember": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "StaleRememberUpdatedStateInRemember",
+      "base": true
+    },
+    "detekt:Compose.StateParam": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "StateParam",
+      "base": false
+    },
+    "detekt:Compose.UnnecessaryComposable": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "UnnecessaryComposable",
+      "base": false
+    },
+    "detekt:Compose.UnnecessaryLaunchedEffect": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "UnnecessaryLaunchedEffect",
+      "base": false
+    },
+    "detekt:Compose.UnstableCollections": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "UnstableCollections",
+      "base": false
+    },
+    "detekt:Compose.VarsWithoutStateBacking": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "VarsWithoutStateBacking",
+      "base": true
+    },
+    "detekt:Compose.ViewModelForwarding": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ViewModelForwarding",
+      "base": true
+    },
+    "detekt:Compose.ViewModelInjection": {
+      "file": "detekt.yml",
+      "group": "Compose",
+      "name": "ViewModelInjection",
+      "base": false
+    },
+    "ktlint:nur:ballot-layout-overrides": {
+      "key": "ktlint_nur_ballot-layout-overrides",
+      "base": true
+    },
+    "ktlint:nur:call-arguments": {
+      "key": "ktlint_nur_call-arguments",
+      "base": true
+    },
+    "ktlint:nur:call-site-comma": {
+      "key": "ktlint_nur_call-site-comma",
+      "base": true
+    },
+    "ktlint:nur:class-layout": {
+      "key": "ktlint_nur_class-layout",
+      "base": true
+    },
+    "ktlint:nur:compact-call": {
+      "key": "ktlint_nur_compact-call",
+      "base": false
+    },
+    "ktlint:nur:compact-condition": {
+      "key": "ktlint_nur_compact-condition",
+      "base": true
+    },
+    "ktlint:nur:compact-intent": {
+      "key": "ktlint_nur_compact-intent",
+      "base": true
+    },
+    "ktlint:nur:declaration-site-comma": {
+      "key": "ktlint_nur_declaration-site-comma",
+      "base": true
+    },
+    "ktlint:nur:modifier-chain": {
+      "key": "ktlint_nur_modifier-chain",
+      "base": true
+    },
+    "ktlint:nur:nested-lambda-wrapping": {
+      "key": "ktlint_nur_nested-lambda-wrapping",
+      "base": true
+    },
+    "ktlint:nur:type-colon-spacing": {
+      "key": "ktlint_nur_type-colon-spacing",
+      "base": true
+    },
+    "ktlint:nur:when-branch-spacing": {
+      "key": "ktlint_nur_when-branch-spacing",
+      "base": true
+    },
+    "ktlint:standard:annotation": {
+      "key": "ktlint_standard_annotation",
+      "base": false
+    },
+    "ktlint:standard:annotation-spacing": {
+      "key": "ktlint_standard_annotation-spacing",
+      "base": true
+    },
+    "ktlint:standard:argument-list-wrapping": {
+      "key": "ktlint_standard_argument-list-wrapping",
+      "base": true
+    },
+    "ktlint:standard:backing-property-naming": {
+      "key": "ktlint_standard_backing-property-naming",
+      "base": false
+    },
+    "ktlint:standard:binary-expression-wrapping": {
+      "key": "ktlint_standard_binary-expression-wrapping",
+      "base": true
+    },
+    "ktlint:standard:blank-line-before-declaration": {
+      "key": "ktlint_standard_blank-line-before-declaration",
+      "base": false
+    },
+    "ktlint:standard:blank-line-between-when-conditions": {
+      "key": "ktlint_standard_blank-line-between-when-conditions",
+      "base": false
+    },
+    "ktlint:standard:block-comment-initial-star-alignment": {
+      "key": "ktlint_standard_block-comment-initial-star-alignment",
+      "base": true
+    },
+    "ktlint:standard:chain-method-continuation": {
+      "key": "ktlint_standard_chain-method-continuation",
+      "base": false
+    },
+    "ktlint:standard:chain-wrapping": {
+      "key": "ktlint_standard_chain-wrapping",
+      "base": true
+    },
+    "ktlint:standard:class-naming": {
+      "key": "ktlint_standard_class-naming",
+      "base": false
+    },
+    "ktlint:standard:class-signature": {
+      "key": "ktlint_standard_class-signature",
+      "base": false
+    },
+    "ktlint:standard:colon-spacing": {
+      "key": "ktlint_standard_colon-spacing",
+      "base": false
+    },
+    "ktlint:standard:comma-spacing": {
+      "key": "ktlint_standard_comma-spacing",
+      "base": true
+    },
+    "ktlint:standard:comment-spacing": {
+      "key": "ktlint_standard_comment-spacing",
+      "base": true
+    },
+    "ktlint:standard:comment-wrapping": {
+      "key": "ktlint_standard_comment-wrapping",
+      "base": true
+    },
+    "ktlint:standard:condition-wrapping": {
+      "key": "ktlint_standard_condition-wrapping",
+      "base": false
+    },
+    "ktlint:standard:context-receiver-list-wrapping": {
+      "key": "ktlint_standard_context-receiver-list-wrapping",
+      "base": true
+    },
+    "ktlint:standard:context-receiver-wrapping": {
+      "key": "ktlint_standard_context-receiver-wrapping",
+      "base": true
+    },
+    "ktlint:standard:curly-spacing": {
+      "key": "ktlint_standard_curly-spacing",
+      "base": true
+    },
+    "ktlint:standard:discouraged-comment-location": {
+      "key": "ktlint_standard_discouraged-comment-location",
+      "base": false
+    },
+    "ktlint:standard:dot-spacing": {
+      "key": "ktlint_standard_dot-spacing",
+      "base": true
+    },
+    "ktlint:standard:double-colon-spacing": {
+      "key": "ktlint_standard_double-colon-spacing",
+      "base": true
+    },
+    "ktlint:standard:enum-entry-name-case": {
+      "key": "ktlint_standard_enum-entry-name-case",
+      "base": false
+    },
+    "ktlint:standard:enum-wrapping": {
+      "key": "ktlint_standard_enum-wrapping",
+      "base": false
+    },
+    "ktlint:standard:expression-operand-wrapping": {
+      "key": "ktlint_standard_expression-operand-wrapping",
+      "base": false
+    },
+    "ktlint:standard:filename": {
+      "key": "ktlint_standard_filename",
+      "base": false
+    },
+    "ktlint:standard:final-newline": {
+      "key": "ktlint_standard_final-newline",
+      "base": true
+    },
+    "ktlint:standard:fun-keyword-spacing": {
+      "key": "ktlint_standard_fun-keyword-spacing",
+      "base": true
+    },
+    "ktlint:standard:function-expression-body": {
+      "key": "ktlint_standard_function-expression-body",
+      "base": false
+    },
+    "ktlint:standard:function-literal": {
+      "key": "ktlint_standard_function-literal",
+      "base": true
+    },
+    "ktlint:standard:function-naming": {
+      "key": "ktlint_standard_function-naming",
+      "base": false
+    },
+    "ktlint:standard:function-return-type-spacing": {
+      "key": "ktlint_standard_function-return-type-spacing",
+      "base": true
+    },
+    "ktlint:standard:function-signature": {
+      "key": "ktlint_standard_function-signature",
+      "base": true
+    },
+    "ktlint:standard:function-start-of-body-spacing": {
+      "key": "ktlint_standard_function-start-of-body-spacing",
+      "base": true
+    },
+    "ktlint:standard:function-type-modifier-spacing": {
+      "key": "ktlint_standard_function-type-modifier-spacing",
+      "base": true
+    },
+    "ktlint:standard:function-type-reference-spacing": {
+      "key": "ktlint_standard_function-type-reference-spacing",
+      "base": true
+    },
+    "ktlint:standard:if-else-bracing": {
+      "key": "ktlint_standard_if-else-bracing",
+      "base": false
+    },
+    "ktlint:standard:if-else-wrapping": {
+      "key": "ktlint_standard_if-else-wrapping",
+      "base": false
+    },
+    "ktlint:standard:import-ordering": {
+      "key": "ktlint_standard_import-ordering",
+      "base": true
+    },
+    "ktlint:standard:indent": {
+      "key": "ktlint_standard_indent",
+      "base": true
+    },
+    "ktlint:standard:kdoc": {
+      "key": "ktlint_standard_kdoc",
+      "base": true
+    },
+    "ktlint:standard:kdoc-wrapping": {
+      "key": "ktlint_standard_kdoc-wrapping",
+      "base": true
+    },
+    "ktlint:standard:keyword-spacing": {
+      "key": "ktlint_standard_keyword-spacing",
+      "base": true
+    },
+    "ktlint:standard:max-line-length": {
+      "key": "ktlint_standard_max-line-length",
+      "base": true
+    },
+    "ktlint:standard:mixed-condition-operators": {
+      "key": "ktlint_standard_mixed-condition-operators",
+      "base": false
+    },
+    "ktlint:standard:modifier-list-spacing": {
+      "key": "ktlint_standard_modifier-list-spacing",
+      "base": true
+    },
+    "ktlint:standard:modifier-order": {
+      "key": "ktlint_standard_modifier-order",
+      "base": true
+    },
+    "ktlint:standard:multiline-expression-wrapping": {
+      "key": "ktlint_standard_multiline-expression-wrapping",
+      "base": false
+    },
+    "ktlint:standard:multiline-if-else": {
+      "key": "ktlint_standard_multiline-if-else",
+      "base": false
+    },
+    "ktlint:standard:multiline-loop": {
+      "key": "ktlint_standard_multiline-loop",
+      "base": true
+    },
+    "ktlint:standard:no-blank-line-before-rbrace": {
+      "key": "ktlint_standard_no-blank-line-before-rbrace",
+      "base": true
+    },
+    "ktlint:standard:no-blank-line-in-list": {
+      "key": "ktlint_standard_no-blank-line-in-list",
+      "base": false
+    },
+    "ktlint:standard:no-blank-lines-in-chained-method-calls": {
+      "key": "ktlint_standard_no-blank-lines-in-chained-method-calls",
+      "base": true
+    },
+    "ktlint:standard:no-consecutive-blank-lines": {
+      "key": "ktlint_standard_no-consecutive-blank-lines",
+      "base": true
+    },
+    "ktlint:standard:no-consecutive-comments": {
+      "key": "ktlint_standard_no-consecutive-comments",
+      "base": false
+    },
+    "ktlint:standard:no-empty-class-body": {
+      "key": "ktlint_standard_no-empty-class-body",
+      "base": false
+    },
+    "ktlint:standard:no-empty-file": {
+      "key": "ktlint_standard_no-empty-file",
+      "base": true
+    },
+    "ktlint:standard:no-empty-first-line-in-class-body": {
+      "key": "ktlint_standard_no-empty-first-line-in-class-body",
+      "base": false
+    },
+    "ktlint:standard:no-empty-first-line-in-method-block": {
+      "key": "ktlint_standard_no-empty-first-line-in-method-block",
+      "base": true
+    },
+    "ktlint:standard:no-line-break-after-else": {
+      "key": "ktlint_standard_no-line-break-after-else",
+      "base": true
+    },
+    "ktlint:standard:no-line-break-before-assignment": {
+      "key": "ktlint_standard_no-line-break-before-assignment",
+      "base": true
+    },
+    "ktlint:standard:no-multi-spaces": {
+      "key": "ktlint_standard_no-multi-spaces",
+      "base": true
+    },
+    "ktlint:standard:no-semi": {
+      "key": "ktlint_standard_no-semi",
+      "base": true
+    },
+    "ktlint:standard:no-single-line-block-comment": {
+      "key": "ktlint_standard_no-single-line-block-comment",
+      "base": false
+    },
+    "ktlint:standard:no-trailing-spaces": {
+      "key": "ktlint_standard_no-trailing-spaces",
+      "base": true
+    },
+    "ktlint:standard:no-unit-return": {
+      "key": "ktlint_standard_no-unit-return",
+      "base": false
+    },
+    "ktlint:standard:no-unused-imports": {
+      "key": "ktlint_standard_no-unused-imports",
+      "base": true
+    },
+    "ktlint:standard:no-wildcard-imports": {
+      "key": "ktlint_standard_no-wildcard-imports",
+      "base": false
+    },
+    "ktlint:standard:nullable-type-spacing": {
+      "key": "ktlint_standard_nullable-type-spacing",
+      "base": true
+    },
+    "ktlint:standard:op-spacing": {
+      "key": "ktlint_standard_op-spacing",
+      "base": true
+    },
+    "ktlint:standard:package-name": {
+      "key": "ktlint_standard_package-name",
+      "base": false
+    },
+    "ktlint:standard:parameter-list-spacing": {
+      "key": "ktlint_standard_parameter-list-spacing",
+      "base": true
+    },
+    "ktlint:standard:parameter-list-wrapping": {
+      "key": "ktlint_standard_parameter-list-wrapping",
+      "base": true
+    },
+    "ktlint:standard:parameter-wrapping": {
+      "key": "ktlint_standard_parameter-wrapping",
+      "base": true
+    },
+    "ktlint:standard:paren-spacing": {
+      "key": "ktlint_standard_paren-spacing",
+      "base": true
+    },
+    "ktlint:standard:property-naming": {
+      "key": "ktlint_standard_property-naming",
+      "base": false
+    },
+    "ktlint:standard:property-wrapping": {
+      "key": "ktlint_standard_property-wrapping",
+      "base": true
+    },
+    "ktlint:standard:range-spacing": {
+      "key": "ktlint_standard_range-spacing",
+      "base": true
+    },
+    "ktlint:standard:spacing-around-angle-brackets": {
+      "key": "ktlint_standard_spacing-around-angle-brackets",
+      "base": true
+    },
+    "ktlint:standard:spacing-between-declarations-with-annotations": {
+      "key": "ktlint_standard_spacing-between-declarations-with-annotations",
+      "base": false
+    },
+    "ktlint:standard:spacing-between-declarations-with-comments": {
+      "key": "ktlint_standard_spacing-between-declarations-with-comments",
+      "base": true
+    },
+    "ktlint:standard:spacing-between-function-name-and-opening-parenthesis": {
+      "key": "ktlint_standard_spacing-between-function-name-and-opening-parenthesis",
+      "base": true
+    },
+    "ktlint:standard:square-brackets-spacing": {
+      "key": "ktlint_standard_square-brackets-spacing",
+      "base": true
+    },
+    "ktlint:standard:statement-wrapping": {
+      "key": "ktlint_standard_statement-wrapping",
+      "base": true
+    },
+    "ktlint:standard:string-template": {
+      "key": "ktlint_standard_string-template",
+      "base": true
+    },
+    "ktlint:standard:string-template-indent": {
+      "key": "ktlint_standard_string-template-indent",
+      "base": false
+    },
+    "ktlint:standard:then-spacing": {
+      "key": "ktlint_standard_then-spacing",
+      "base": true
+    },
+    "ktlint:standard:trailing-comma-on-call-site": {
+      "key": "ktlint_standard_trailing-comma-on-call-site",
+      "base": false
+    },
+    "ktlint:standard:trailing-comma-on-declaration-site": {
+      "key": "ktlint_standard_trailing-comma-on-declaration-site",
+      "base": false
+    },
+    "ktlint:standard:try-catch-finally-spacing": {
+      "key": "ktlint_standard_try-catch-finally-spacing",
+      "base": false
+    },
+    "ktlint:standard:type-argument-comment": {
+      "key": "ktlint_standard_type-argument-comment",
+      "base": true
+    },
+    "ktlint:standard:type-argument-list-spacing": {
+      "key": "ktlint_standard_type-argument-list-spacing",
+      "base": true
+    },
+    "ktlint:standard:type-parameter-comment": {
+      "key": "ktlint_standard_type-parameter-comment",
+      "base": true
+    },
+    "ktlint:standard:type-parameter-list-spacing": {
+      "key": "ktlint_standard_type-parameter-list-spacing",
+      "base": true
+    },
+    "ktlint:standard:unary-op-spacing": {
+      "key": "ktlint_standard_unary-op-spacing",
+      "base": true
+    },
+    "ktlint:standard:unnecessary-parentheses-before-trailing-lambda": {
+      "key": "ktlint_standard_unnecessary-parentheses-before-trailing-lambda",
+      "base": true
+    },
+    "ktlint:standard:value-argument-comment": {
+      "key": "ktlint_standard_value-argument-comment",
+      "base": true
+    },
+    "ktlint:standard:value-parameter-comment": {
+      "key": "ktlint_standard_value-parameter-comment",
+      "base": true
+    },
+    "ktlint:standard:when-entry-bracing": {
+      "key": "ktlint_standard_when-entry-bracing",
+      "base": false
+    },
+    "ktlint:standard:wrapping": {
+      "key": "ktlint_standard_wrapping",
+      "base": false
+    },
+    "architecture:ScreenForbiddenParameterType": {
+      "file": "architecture.yml",
+      "group": "TeamArchitecture",
+      "name": "ScreenForbiddenParameterType",
+      "base": true
+    },
+    "architecture:LayerForbiddenDependency": {
+      "file": "architecture.yml",
+      "group": "TeamArchitecture",
+      "name": "LayerForbiddenDependency",
+      "base": true
+    }
+  }
+}

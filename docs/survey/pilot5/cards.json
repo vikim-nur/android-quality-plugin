@@ -1,0 +1,1930 @@
+{
+  "title": "Анкета правил Android · профиль .5",
+  "cards": {
+    "detekt:comments.AbsentOrWrongFileLicense": {
+      "what": "Требует лицензионный заголовок в начале каждого файла. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n/* LICENSE */\npackage cases",
+      "recommendation": "Выкл: для всех приложений не задан единый лицензионный заголовок."
+    },
+    "detekt:comments.DeprecatedBlockTag": {
+      "what": "Тег @deprecated в KDoc ничего не делает; нужна аннотация @Deprecated. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "/**\n * This function prints a message followed by a new line.\n *\n * @deprecated Useless, the Kotlin standard library can already do this. Replace with println.\n */\nfun printThenNewline(what: String) {\n    // ...\n}",
+      "recommendation": "Вкл: тег @deprecated в KDoc не заменяет аннотацию @Deprecated и не предупреждает вызывающий код."
+    },
+    "detekt:comments.DocumentationOverPrivateFunction": {
+      "what": "KDoc над приватной функцией · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: comments → DocumentationOverPrivateFunction → active: true",
+      "recommendation": "Выкл: KDoc может объяснять важное ограничение приватной функции."
+    },
+    "detekt:comments.DocumentationOverPrivateProperty": {
+      "what": "KDoc над приватным свойством · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: comments → DocumentationOverPrivateProperty → active: true",
+      "recommendation": "Выкл: пояснение к приватному свойству полезно, если описывает причину, например выбор таймаута."
+    },
+    "detekt:comments.EndOfSentenceFormat": {
+      "what": "Проверяет, что первое предложение KDoc заканчивается как положено (точкой). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n/** Some doc */\nclass Test {\n}",
+      "recommendation": "Выкл: точка в конце KDoc не определяет, помогает ли документация читателю."
+    },
+    "detekt:comments.KDocReferencesNonPublicProperty": {
+      "what": "KDoc ссылается на непубличные свойства класса. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "/**\n * Comment\n * [prop1] - non-public property\n * [prop2] - public property\n */\nclass Test {\n    private val prop1 = 0\n    val prop2 = 0\n}",
+      "recommendation": "Потом: проверить на документации публичной библиотеки, доступна ли читателю ссылка; внутри приложения такое пояснение может быть полезным."
+    },
+    "detekt:comments.OutdatedDocumentation": {
+      "what": "KDoc не совпадает с сигнатурой: описаны не те параметры или типы. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "/**\n * @param someParam\n * @property someProp\n */\nclass MyClass(otherParam: String, val otherProp: String)\n\n/**\n * @param T\n * @param someParam\n */\nfun <T, S> myFun(someParam: String)",
+      "recommendation": "Вкл как предупреждение: после переименования параметра старая ссылка в KDoc вводит читателя в заблуждение."
+    },
+    "detekt:comments.UndocumentedPublicClass": {
+      "what": "Публичный класс, объект или интерфейс без KDoc. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n/** Some doc */\nclass TestInner {\n    inner class Inner\n}",
+      "recommendation": "Выкл для общего профиля: публичный Kotlin-символ внутри приложения не обязательно является API для стороннего пользователя; требование KDoc уместнее для SDK."
+    },
+    "detekt:comments.UndocumentedPublicFunction": {
+      "what": "Публичная функция без KDoc. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun noComment1() {}",
+      "recommendation": "Выкл для общего профиля: публичный Kotlin-символ внутри приложения не обязательно является API для стороннего пользователя; требование KDoc уместнее для SDK."
+    },
+    "detekt:comments.UndocumentedPublicProperty": {
+      "what": "Публичное свойство без KDoc. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nobject Test {\n    val a = 1\n}",
+      "recommendation": "Выкл для общего профиля: публичный Kotlin-символ внутри приложения не обязательно является API для стороннего пользователя; требование KDoc уместнее для SDK."
+    },
+    "detekt:complexity.CognitiveComplexMethod": {
+      "what": "Метод слишком сложен для понимания (когнитивная сложность). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun sumOfPrimes(max: Int): Int { // total cognitive complexity is 7\n    var total = 0\n    next@ for (i in 1..max) { // +1\n        for (j in 2 until i) { // +1 +1\n            if (i % j == 0) { // +1 +2\n                continue@next // +1\n            }\n        }\n        println(i)\n        total++\n    }\n    return total\n}",
+      "recommendation": "Вкл как предупреждение: глубокая вложенность затрудняет чтение. Это повод для ревью, а не требование дробить функцию."
+    },
+    "detekt:complexity.ComplexCondition": {
+      "what": "Слишком сложное условие: много && и || в одном выражении. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "val str = \"foo\"\nval isFoo = if (str.startsWith(\"foo\") && !str.endsWith(\"foo\") && !str.endsWith(\"bar\") && !str.endsWith(\"_\")) {\n    // ...\n}",
+      "recommendation": "Вкл как предупреждение: в длинном условии стоит проверить, можно ли понятно назвать бизнес-проверку."
+    },
+    "detekt:complexity.ComplexInterface": {
+      "what": "В интерфейсе слишком много функций и свойств. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\ninterface I {\n    fun f1()\n    fun f2()\n    val i1: Int\n    fun fImpl() {}\n}",
+      "recommendation": "Вкл как предупреждение: проверить, не смешаны ли обязанности; связный DAO не нужно дробить ради лимита."
+    },
+    "detekt:complexity.CyclomaticComplexMethod": {
+      "what": "В методе слишком много ветвлений (цикломатическая сложность). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun test() {\n    for (i in 1..10) {}\n    while (true) {}\n    do {} while(true)\n    (1..10).forEach {}\n}",
+      "recommendation": "Вкл как предупреждение: много развилок — повод проверить, все ли варианты учтены в тестах."
+    },
+    "detekt:complexity.LabeledExpression": {
+      "what": "Использование меток: return@label, break@label. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val range = listOf<String>(\"foo\", \"bar\")\nloop@ for (r in range) {\n    if (r == \"bar\") break@loop\n    println(r)\n}\n\nclass Outer {\n    inner class Inner {\n        fun f() {\n            val i = this@Inner // referencing itself, use `this instead\n        }\n    }\n}",
+      "recommendation": "Выкл: метка у break или локального return может сделать переход понятнее."
+    },
+    "detekt:complexity.LargeClass": {
+      "what": "Класс слишком большой по числу строк. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass NestedClasses {\n\n    private val i = 0\n\n    class InnerClass {\n\n        class NestedInnerClass {\n\n            fun nestedMethod() {\n                fun nestedLocalMethod() {\n                    println()\n                }\n                nestedLocalMethod()\n            }\n        }\n    }\n}\n\n/**\n * Top level members must be skipped for LargeClass rule\n */\nval aTopLevelPropertyOfNestedClasses = 0",
+      "recommendation": "Вкл как предупреждение: проверить, одна ли у класса задача. Количество строк само по себе не повод делить класс."
+    },
+    "detekt:complexity.LongMethod": {
+      "what": "Функция слишком длинная по числу строк. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun longMethod() { // 6 lines\n    println()\n    println()\n    println()\n    println()\n\n    fun nestedLongMethod() { // 6 lines\n        println()\n        println()\n        println()\n        println()\n    }\n}",
+      "recommendation": "Вкл как предупреждение для пилота: размер помогает найти место для ревью, но связный DSL, фабрику или API не стоит дробить только ради числа."
+    },
+    "detekt:complexity.LongParameterList": {
+      "what": "У функции или конструктора слишком много параметров. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n@Target(AnnotationTarget.VALUE_PARAMETER)\nannotation class CustomAnnotation\n\nclass Data constructor(@CustomAnnotation val a: Int, @CustomAnnotation val b: Int)",
+      "recommendation": "Вкл как предупреждение для пилота: размер помогает найти место для ревью, но связный DSL, фабрику или API не стоит дробить только ради числа."
+    },
+    "detekt:complexity.MethodOverloading": {
+      "what": "У одного метода слишком много перегрузок. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass Test {\n    fun x() {}\n    fun x(i: Int) {}\n    fun x(i: Int, j: Int) {}\n}",
+      "recommendation": "Вкл как предупреждение для пилота: размер помогает найти место для ревью, но связный DSL, фабрику или API не стоит дробить только ради числа."
+    },
+    "detekt:complexity.NamedArguments": {
+      "what": "Вызов с большим числом аргументов, ни один из которых не назван. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun sum(a: Int, b: Int, c: Int, d: Int) {\n}\nsum(1, 2, 3, 4)",
+      "recommendation": "Потом: сравнить вызовы с несколькими одинаковыми типами и короткие очевидные вызовы, прежде чем выбрать общий порог."
+    },
+    "detekt:complexity.NestedBlockDepth": {
+      "what": "Слишком глубокая вложенность блоков внутри функции. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass NestedClasses {\n\n    class InnerClass {\n\n        class NestedInnerClass {\n\n            fun nestedLongMethod() {\n                if (true) {\n                    if (true) {\n                        if (true) {\n                            5.run {\n                                this.let {\n                                    listOf(1, 2, 3).map { it * 2 }\n                                        .groupBy(Int::toString, Int::toString)\n                                }\n                            }\n                        }\n                    }\n                }\n\n                try {\n                    for (i in 1..5) {\n                        when (i) {\n                            1 -> print(1)\n                        }\n                    }\n                } finally {\n\n                }\n\n                fun nestedLocalMethod() {\n                    println()\n                }\n       ",
+      "recommendation": "Вкл как предупреждение: при глубокой вложенности легко перепутать ветку или получатель this/it."
+    },
+    "detekt:complexity.NestedScopeFunctions": {
+      "what": "Вложенные let, apply, run, also, with ухудшают читаемость. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "// Try to figure out, what changed, without knowing the details\nfirst.apply {\n    second.apply {\n        b = a\n        c = b\n    }\n}",
+      "recommendation": "Вкл как предупреждение: при глубокой вложенности легко перепутать ветку или получатель this/it."
+    },
+    "detekt:complexity.ReplaceSafeCallChainWithRun": {
+      "what": "Цепочку ?. на ненулевых типах можно заменить блоком run. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val x = System.getenv()\n    ?.getValue(\"HOME\")\n    ?.toLowerCase()\n    ?.split(\"/\") ?: emptyList()",
+      "recommendation": "Выкл: замена цепочки на run меняет манеру чтения, но сама цепочка не является дефектом."
+    },
+    "detekt:complexity.StringLiteralDuplication": {
+      "what": "Одна и та же строка повторяется много раз. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class Foo {\n\n    val s1 = \"lorem\"\n    fun bar(s: String = \"lorem\") {\n        s1.equals(\"lorem\")\n    }\n}",
+      "recommendation": "Выкл по умолчанию: одинаковый текст может обозначать разные понятия, которым не нужна единая константа."
+    },
+    "detekt:complexity.TooManyFunctions": {
+      "what": "В файле, классе, интерфейсе или объекте слишком много функций. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass A {\n    fun a() = Unit\n    fun b() = Unit\n}",
+      "recommendation": "Вкл как предупреждение для пилота: размер помогает найти место для ревью, но связный DSL, фабрику или API не стоит дробить только ради числа."
+    },
+    "detekt:coroutines.CoroutineLaunchedInTestWithoutRunTest": {
+      "what": "Запуск корутины в тесте вне runTest · проверка с типами. Сейчас в .5: выкл.",
+      "example": "@@Test\nfun `test that launches a coroutine`() {\n    val scope = CoroutineScope(Dispatchers.Unconfined)\n    scope.launch {\n        suspendFunction()\n    }\n}",
+      "recommendation": "Потом: нужна проверка test source set и его зависимостей; production-прогона недостаточно."
+    },
+    "detekt:coroutines.GlobalCoroutineUsage": {
+      "what": "Запуск корутин через GlobalScope.launch и GlobalScope.async. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    GlobalScope.launch { delay(1_000L) }\n}",
+      "recommendation": "Вкл: работа в GlobalScope может пережить экран и продолжиться после ухода пользователя."
+    },
+    "detekt:coroutines.InjectDispatcher": {
+      "what": "Диспетчеры нужно передавать снаружи, а не писать Dispatchers.IO прямо в коде (проще тестировать). · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun myFunc() {\n    coroutineScope(Dispatchers.IO)\n}",
+      "recommendation": "Вкл как предупреждение: проверить подменяемость диспетчера в тестах бизнес-логики."
+    },
+    "detekt:coroutines.RedundantSuspendModifier": {
+      "what": "Лишний suspend у функции, которая ничего не приостанавливает. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "suspend fun normalFunction() {\n    println(\"string\")\n}",
+      "recommendation": "Потом: проверять отдельно private-функцию и публичный suspend-контракт; изменение сигнатуры влияет на вызывающий код."
+    },
+    "detekt:coroutines.SleepInsteadOfDelay": {
+      "what": "Thread.sleep в корутине вместо delay. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "suspend fun foo() {\n    Thread.sleep(1_000L)\n}",
+      "recommendation": "Вкл: Thread.sleep блокирует поток; delay приостанавливает корутину, освобождая поток."
+    },
+    "detekt:coroutines.SuspendFunInFinallySection": {
+      "what": "Приостанавливаемый вызов в finally после отмены может не завершиться · проверка с типами. Сейчас в .5: вкл.",
+      "example": "launch {\n    try {\n        suspendingWork()\n    } finally {\n        suspendingCleanup()\n    }\n}",
+      "recommendation": "Вкл как предупреждение: проверить путь отмены. Завершится ли очистка и дойдёт ли отмена до вызывающего кода?"
+    },
+    "detekt:coroutines.SuspendFunSwallowedCancellation": {
+      "what": "suspend-вызов внутри runCatching проглатывает отмену корутины. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "@@Throws(IllegalStateException::class)\nsuspend fun bar(delay: Long) {\n    check(delay <= 1_000L)\n    delay(delay)\n}\n\nsuspend fun foo() {\n    runCatching {\n        bar(1_000L)\n    }\n}\n\nsuspend fun baz() {\n    try {\n        bar(1_000L)\n    } catch (e: IllegalStateException) {\n        // catches CancellationException implicitly, since IllegalStateException is a super-class. Should be explicit\n    }\n}\n\nsuspend fun qux() {\n    try {\n        bar(1_000L)\n    } catch (e: CancellationException) {\n        doSomeWork() // potentially long-running bit of work before propagating the cancellation\n        throw e\n    }\n}",
+      "recommendation": "Вкл как предупреждение: проверить путь отмены. Завершится ли очистка и дойдёт ли отмена до вызывающего кода?"
+    },
+    "detekt:coroutines.SuspendFunWithCoroutineScopeReceiver": {
+      "what": "suspend-функция с receiver CoroutineScope: suspend здесь лишний. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "suspend fun CoroutineScope.foo() {\n    launch {\n        delay(1.seconds)\n    }\n}",
+      "recommendation": "Потом: проверить контракт владения работой; удаление suspend само по себе не решает этот вопрос."
+    },
+    "detekt:coroutines.SuspendFunWithFlowReturnType": {
+      "what": "Функция, возвращающая Flow, не должна быть suspend. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "suspend fun observeSignals(): Flow<Unit> {\n    val pollingInterval = getPollingInterval() // Done outside of the flow builder block.\n    return flow {\n        while (true) {\n            delay(pollingInterval)\n            emit(Unit)\n        }\n    }\n}\n\nprivate suspend fun getPollingInterval(): Long {\n    // Return the polling interval from some repository\n    // in a suspending manner.\n}",
+      "recommendation": "Потом: проверить, где действительно начинается работа; сама сигнатура не доказывает ошибку."
+    },
+    "detekt:empty-blocks.EmptyCatchBlock": {
+      "what": "Пустой catch: ошибка молча теряется. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: empty-blocks → EmptyCatchBlock → active: true",
+      "recommendation": "Вкл как предупреждение: пустое тело может означать пропущенную работу или обработку ошибки; намеренное отсутствие действий лучше пояснить."
+    },
+    "detekt:empty-blocks.EmptyClassBlock": {
+      "what": "Пустое тело класса {}. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass SomeClass {\n    // Some comment to explain what this class is supposed to do\n}",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyDefaultConstructor": {
+      "what": "Пустой первичный конструктор (). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass EmptyConstructor()",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyDoWhileBlock": {
+      "what": "Пустой цикл do/while. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptyDoWhileBlock → active: true",
+      "recommendation": "Выкл: цикл может выполнять работу в условии или намеренно потреблять итератор; удалять его по пустоте тела нельзя."
+    },
+    "detekt:empty-blocks.EmptyElseBlock": {
+      "what": "Пустой блок else. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun f() {\n    val i = 0\n    if (i == 0) {\n        println(i)\n    } else {\n\n    }\n}",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyFinallyBlock": {
+      "what": "Пустой блок finally. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: empty-blocks → EmptyFinallyBlock → active: true",
+      "recommendation": "Вкл как предупреждение: пустое тело может означать пропущенную работу или обработку ошибки; намеренное отсутствие действий лучше пояснить."
+    },
+    "detekt:empty-blocks.EmptyForBlock": {
+      "what": "Пустой цикл for. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptyForBlock → active: true",
+      "recommendation": "Выкл: цикл может выполнять работу в условии или намеренно потреблять итератор; удалять его по пустоте тела нельзя."
+    },
+    "detekt:empty-blocks.EmptyFunctionBlock": {
+      "what": "Пустая функция (заглушка или лишний override). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass A {\n    protected fun stuff() {}\n}",
+      "recommendation": "Вкл как предупреждение: отличать пустой callback от незаконченной реализации."
+    },
+    "detekt:empty-blocks.EmptyIfBlock": {
+      "what": "Пустой блок if. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun f() {\n    var i = 0\n    if (i == 0);\n    i++\n}",
+      "recommendation": "Вкл как предупреждение: пустое тело может означать пропущенную работу или обработку ошибки; намеренное отсутствие действий лучше пояснить."
+    },
+    "detekt:empty-blocks.EmptyInitBlock": {
+      "what": "Пустой блок init. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptyInitBlock → active: true",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyKotlinFile": {
+      "what": "Пустой Kotlin-файл · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\npackage my.packagee",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptySecondaryConstructor": {
+      "what": "Пустой вторичный конструктор. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptySecondaryConstructor → active: true",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyTryBlock": {
+      "what": "Пустой блок try. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: empty-blocks → EmptyTryBlock → active: true",
+      "recommendation": "Вкл как предупреждение: пустое тело может означать пропущенную работу или обработку ошибки; намеренное отсутствие действий лучше пояснить."
+    },
+    "detekt:empty-blocks.EmptyWhenBlock": {
+      "what": "Пустой when. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptyWhenBlock → active: true",
+      "recommendation": "Выкл: пустая конструкция часто просто лишняя или намеренная; более полезны проверки пропущенной обработки и пустых функций."
+    },
+    "detekt:empty-blocks.EmptyWhileBlock": {
+      "what": "Пустой цикл while. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: empty-blocks → EmptyWhileBlock → active: true",
+      "recommendation": "Выкл: пустое тело не отличает ошибку от цикла, в котором работает само условие."
+    },
+    "detekt:exceptions.ErrorUsageWithThrowable": {
+      "what": "Передача исключения в error() вместо сохранения причины · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ... some code\n    } catch(e: IOException) {\n        // some addition handling\n        error(e)\n    }\n}",
+      "recommendation": "Вкл: при создании нового исключения легко потерять причину и исходный стек вызовов."
+    },
+    "detekt:exceptions.ExceptionRaisedInUnexpectedLocation": {
+      "what": "Исключение там, где его быть не должно: toString, equals, hashCode, finalize. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class Foo {\n\n    override fun toString(): String {\n        throw IllegalStateException() // exception should not be thrown here\n    }\n}",
+      "recommendation": "Вкл как предупреждение — исключение из hashCode может сломать работу с коллекцией."
+    },
+    "detekt:exceptions.InstanceOfCheckForException": {
+      "what": "Тип исключения проверяется через is/as внутри catch вместо отдельных catch. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo() {\n    try {\n        // ... do some I/O\n    } catch(e: IOException) {\n        if (e is MyException || (e as MyException) != null) { }\n    }\n}",
+      "recommendation": "Потом: проверить места создания и классификации ошибок на границе API; общий базовый тип сам по себе не объясняет последствия."
+    },
+    "detekt:exceptions.NotImplementedDeclaration": {
+      "what": "Использование TODO() и NotImplementedError. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    throw NotImplementedError()\n}\n\nfun todo() {\n    TODO(\"\")\n}",
+      "recommendation": "Вкл: путь, дошедший до TODO(), завершится исключением; отличать от обычного комментария."
+    },
+    "detekt:exceptions.ObjectExtendsThrowable": {
+      "what": "object наследует Throwable. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "object InvalidCredentialsException : Throwable()\n\nobject BanException : Exception()\n\nobject AuthException : RuntimeException()",
+      "recommendation": "Вкл: один экземпляр исключения на разные сбои затрудняет диагностику по стеку."
+    },
+    "detekt:exceptions.PrintStackTrace": {
+      "what": "printStackTrace вместо логирования. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    Thread.dumpStack()\n}\n\nfun bar() {\n    try {\n        // ...\n    } catch (e: IOException) {\n        e.printStackTrace()\n    }\n}",
+      "recommendation": "Вкл как предупреждение: проверить, попадёт ли ошибка в используемую приложением систему журналирования."
+    },
+    "detekt:exceptions.RethrowCaughtException": {
+      "what": "Исключение поймали и бросили дальше без изменений. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ...\n    } catch (e: IOException) {\n        throw e\n    }\n}",
+      "recommendation": "Вкл: catch, который просто бросает то же исключение, скрывает отсутствие обработки."
+    },
+    "detekt:exceptions.ReturnFromFinally": {
+      "what": "return внутри finally. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        throw MyException()\n    } finally {\n        return // prevents MyException from being propagated\n    }\n}\n\nval a: String = try {\n    \"s\"\n} catch (e: Exception) {\n    \"e\"\n} finally {\n    // Implies assigning \"f\" to variable a, but the exception gets propagated first.\n    // Misleading and not immediately obvious, this gets flagged!\n    \"f\"\n}",
+      "recommendation": "Вкл: выход или новое исключение из finally может скрыть исходную ошибку."
+    },
+    "detekt:exceptions.SwallowedException": {
+      "what": "Исключение поймано и нигде не использовано (проглочено). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ...\n    } catch(e: IOException) {\n        throw MyException(e.message) // e is swallowed\n    }\n    try {\n        // ...\n    } catch(e: IOException) {\n        throw MyException() // e is swallowed\n    }\n    try {\n        // ...\n    } catch(e: IOException) {\n        bar() // exception is unused\n    }\n}",
+      "recommendation": "Вкл как предупреждение: отличать допустимый fallback от потери причины сбоя."
+    },
+    "detekt:exceptions.ThrowingExceptionFromFinally": {
+      "what": "throw внутри finally. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ...\n    } finally {\n        throw IOException()\n    }\n}",
+      "recommendation": "Вкл: выход или новое исключение из finally может скрыть исходную ошибку."
+    },
+    "detekt:exceptions.ThrowingExceptionInMain": {
+      "what": "Исключение, брошенное в main. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun main(args: Array<String>) {\n    // ...\n    throw IOException() // exception should not be thrown here\n}",
+      "recommendation": "Выкл для общего Android-профиля: правило про точку входа больше подходит консольным инструментам."
+    },
+    "detekt:exceptions.ThrowingExceptionsWithoutMessageOrCause": {
+      "what": "throw без сообщения и без причины. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun foo(bar: Int) {\n    if (bar < 1) {\n        throw IllegalArgumentException()\n    }\n    // ...\n}",
+      "recommendation": "Потом: проверить случаи, где тип исключения уже объясняет проблему; не поощрять добавление персональных данных в сообщения."
+    },
+    "detekt:exceptions.ThrowingNewInstanceOfSameException": {
+      "what": "Исключение оборачивается в такое же и бросается снова. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ...\n    } catch (e: IllegalStateException) {\n        throw IllegalStateException(e) // rethrows the same exception\n    }\n}",
+      "recommendation": "Вкл: при создании нового исключения легко потерять причину и исходный стек вызовов."
+    },
+    "detekt:exceptions.TooGenericExceptionCaught": {
+      "what": "catch слишком общего типа (Exception, Throwable и т.п.). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    try {\n        // ... do some I/O\n    } catch(e: Exception) { } // too generic exception caught here\n}",
+      "recommendation": "Вкл как предупреждение: проверить, не скрывает ли широкий catch неожиданный сбой."
+    },
+    "detekt:exceptions.TooGenericExceptionThrown": {
+      "what": "throw слишком общего типа. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun foo(bar: Int) {\n    if (bar < 1) {\n        throw Exception() // too generic exception thrown here\n    }\n    // ...\n}",
+      "recommendation": "Потом: проверить места создания и классификации ошибок на границе API; общий базовый тип сам по себе не объясняет последствия."
+    },
+    "detekt:naming.BooleanPropertyNaming": {
+      "what": "Boolean-свойство не подходит под шаблон имени (is, has и т.п.). · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val progressBar: Boolean = true",
+      "recommendation": "Выкл как общий запрет: Boolean-свойство не подходит под шаблон имени (is, has и т.п.). Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.ClassNaming": {
+      "what": "Имя класса или объекта не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nabstract class AbstractClass {\n    abstract fun foo()\n}\nval foo = object : AbstractClass() {\n    override fun foo() {}\n}",
+      "recommendation": "Выкл как общий запрет: Имя класса или объекта не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.ConstructorParameterNaming": {
+      "what": "Имя параметра конструктора не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass C(val param: String, private val privateParam: String)\n\nclass D {\n    constructor(param: String) {}\n    constructor(param: String, privateParam: String) {}\n}",
+      "recommendation": "Выкл как общий запрет: Имя параметра конструктора не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.EnumNaming": {
+      "what": "Имя значения enum не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nenum class aBbD {\n    enum1, enum2\n}",
+      "recommendation": "Выкл как общий запрет: Имя значения enum не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.ForbiddenClassName": {
+      "what": "Запрещённые имена классов из настройки. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass Manager {} // violation\nclass Provider {} // violation\nclass Holder",
+      "recommendation": "Выкл как общий запрет: Запрещённые имена классов из настройки. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.FunctionNameMaxLength": {
+      "what": "Слишком длинное имя функции · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass C : I {\n    override fun thisFunctionIsWayTooLongButStillShouldNotBeReportedByDefault() {}\n}\ninterface I { @Suppress(\"FunctionNameMaxLength\") fun thisFunctionIsWayTooLongButStillShouldNotBeReportedByDefault() }",
+      "recommendation": "Выкл как общий запрет: Слишком длинное имя функции. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.FunctionNameMinLength": {
+      "what": "Слишком короткое имя функции · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: naming → FunctionNameMinLength → active: true",
+      "recommendation": "Выкл как общий запрет: Слишком короткое имя функции. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.FunctionNaming": {
+      "what": "Имя функции не по соглашению (для Composable исключение настроено отдельно). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n@Suppress(\"FunctionNaming\")\nfun MY_FUN() {}",
+      "recommendation": "Выкл как общий запрет: Имя функции не по соглашению (для Composable исключение настроено отдельно). Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.FunctionParameterNaming": {
+      "what": "Имя параметра функции не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass C {\n    fun someStuff(param: String) {}\n}",
+      "recommendation": "Выкл как общий запрет: Имя параметра функции не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.InvalidPackageDeclaration": {
+      "what": "Пакет в файле не совпадает с расположением файла в каталогах. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: naming → InvalidPackageDeclaration → active: true",
+      "recommendation": "Выкл как общий запрет: Пакет в файле не совпадает с расположением файла в каталогах. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.LambdaParameterNaming": {
+      "what": "Имя параметра лямбды не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nval a: (String) -> Unit = { HELLO_THERE -> Unit }",
+      "recommendation": "Выкл как общий запрет: Имя параметра лямбды не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.MatchingDeclarationName": {
+      "what": "Файл с одним классом должен называться так же, как класс. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class Foo // FooUtils.kt\n\nfun Bar.toFoo(): Foo = ...\nfun Foo.toBar(): Bar = ...",
+      "recommendation": "Выкл как общий запрет: Файл с одним классом должен называться так же, как класс. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.MemberNameEqualsClassName": {
+      "what": "Член класса называется так же, как сам класс. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "class MethodNameEqualsClassName {\n\n    fun methodNameEqualsClassName() { }\n}\n\nclass PropertyNameEqualsClassName {\n\n    val propertyEqualsClassName = 0\n}",
+      "recommendation": "Выкл как общий запрет: Член класса называется так же, как сам класс. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.NoNameShadowing": {
+      "what": "Запрет затенения: переменная во внутренней области с тем же именем, что и снаружи. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun test(i: Int, j: Int, k: Int) {\n    val i = 1\n    val (j, _) = 1 to 2\n    listOf(1).map { k -> println(k) }\n    listOf(1).forEach {\n        listOf(2).forEach {\n        }\n    }\n}",
+      "recommendation": "Выкл как общий запрет: Запрет затенения: переменная во внутренней области с тем же именем, что и снаружи. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.NonBooleanPropertyPrefixedWithIs": {
+      "what": "Свойство с префиксом is, но не Boolean. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "// allowSingleTypedGenerics = false\nval isEnabled: Int = 500\n\nval isLoading: SomeGenericType<Boolean, Int>",
+      "recommendation": "Выкл как общий запрет: Свойство с префиксом is, но не Boolean. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.ObjectPropertyNaming": {
+      "what": "Имена свойств внутри object не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nobject O {\n    ${PublicConst.negative}\n}",
+      "recommendation": "Выкл как общий запрет: Имена свойств внутри object не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.PackageNaming": {
+      "what": "Имя пакета не по соглашению (строчные буквы, без подчёркиваний). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: naming → PackageNaming → active: true",
+      "recommendation": "Выкл как общий запрет: Имя пакета не по соглашению (строчные буквы, без подчёркиваний). Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.TopLevelPropertyNaming": {
+      "what": "Имена констант и свойств верхнего уровня не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nconst val lowerCaseConst = \"\"",
+      "recommendation": "Выкл как общий запрет: Имена констант и свойств верхнего уровня не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.VariableMaxLength": {
+      "what": "Слишком длинное имя переменной. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nfun getResult(): Pair<String, String> = TODO()\nfun function() {\n    val (_, status) = getResult()\n}",
+      "recommendation": "Выкл как общий запрет: Слишком длинное имя переменной. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.VariableMinLength": {
+      "what": "Слишком короткое имя переменной. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass C {\n    val prop: (Int) -> Unit = { _ -> Unit }\n}",
+      "recommendation": "Выкл как общий запрет: Слишком короткое имя переменной. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:naming.VariableNaming": {
+      "what": "Имя переменной не по соглашению. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass Bar {\n    val MYVar = 3\n}\n\nobject Foo {\n    val MYVar = 3\n}",
+      "recommendation": "Выкл как общий запрет: Имя переменной не по соглашению. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:performance.ArrayPrimitive": {
+      "what": "Array<Int> вместо IntArray: лишняя упаковка и расходы. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun function(array: Array<Int>) { }\n\nfun returningFunction(): Array<Double> { }",
+      "recommendation": "Вкл как предупреждение: специализированный массив может избежать упаковки чисел, если это допускает API."
+    },
+    "detekt:performance.CouldBeSequence": {
+      "what": "Длинная цепочка операций над коллекцией: каждая создаёт новый список, лучше Sequence. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "listOf(1, 2, 3, 4).map { it*2 }.filter { it < 4 }.map { it*it }",
+      "recommendation": "Потом: измерить на реалистичной коллекции — изменение стиля итерации не гарантирует ускорения."
+    },
+    "detekt:performance.ForEachOnRange": {
+      "what": "forEach по диапазону дороже обычного for. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "(1..10).forEach {\n    println(it)\n}\n(1 until 10).forEach {\n    println(it)\n}\n(10 downTo 1).forEach {\n    println(it)\n}",
+      "recommendation": "Потом: измерить на реалистичной коллекции — изменение стиля итерации не гарантирует ускорения."
+    },
+    "detekt:performance.SpreadOperator": {
+      "what": "Оператор * при передаче массива копирует его целиком. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val strs = arrayOf(\"value one\", \"value two\")\nval foo = bar(*strs)\n\nfun bar(vararg strs: String) {\n    strs.forEach { println(it) }\n}",
+      "recommendation": "Вкл как предупреждение: проверить, важна ли возможная копия массива в этом вызове."
+    },
+    "detekt:performance.UnnecessaryInitOnArray": {
+      "what": "Лишняя инициализация массива значениями по умолчанию · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val a = IntArray(10) { 0 }\nval b = FloatArray(10) { 0F }\nval c = LongArray(10) { 0L }\nval d = BooleanArray(10) { false }\nval e = CharArray(10) { '\\u0000' }",
+      "recommendation": "Потом: сравнить инициализацию нулями и вычисление с побочным эффектом, прежде чем предлагать замену."
+    },
+    "detekt:performance.UnnecessaryPartOfBinaryExpression": {
+      "what": "Лишняя часть логического выражения, ничего не меняющая. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val foo = true\nval bar = true\n\nif (foo || bar || foo) {\n}",
+      "recommendation": "Потом: проверить контрпример с пользовательским типом или вычисляемым свойством, где внешне лишняя операция имеет смысл."
+    },
+    "detekt:performance.UnnecessaryTemporaryInstantiation": {
+      "what": "Лишний временный объект при преобразовании числа в строку. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val i = Integer(1).toString() // temporary Integer instantiation just for the conversion",
+      "recommendation": "Потом: проверить контрпример с пользовательским типом или вычисляемым свойством, где внешне лишняя операция имеет смысл."
+    },
+    "detekt:performance.UnnecessaryTypeCasting": {
+      "what": "Избыточное приведение типа · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun foo() {\n    val objList: List<Any> = emptyList()\n    objList.any { it as? String != null }\n}",
+      "recommendation": "Потом: проверить контрпример с пользовательским типом или вычисляемым свойством, где внешне лишняя операция имеет смысл."
+    },
+    "detekt:potential-bugs.AvoidReferentialEquality": {
+      "what": "Сравнение ссылок === там, где нужно сравнение по значению. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val areEqual = \"aString\" === otherString\n    val areNotEqual = \"aString\" !== otherString",
+      "recommendation": "Вкл как предупреждение: одинаковые значения не обязаны быть одним экземпляром; проверить, действительно ли нужна идентичность."
+    },
+    "detekt:potential-bugs.CastNullableToNonNullableType": {
+      "what": "Приведение nullable значения к non-null типу через as. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun foo(bar: Any?) {\n    val x = bar as String\n}",
+      "recommendation": "Вкл: приведение не делает значение ненулевым; проверить контракт или обработать null."
+    },
+    "detekt:potential-bugs.CastToNullableType": {
+      "what": "Небезопасное приведение к nullable типу. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo(a: Any?) {\n    val x: String? = a as String? // If 'a' is not String, ClassCastException will be thrown.\n}",
+      "recommendation": "Выкл по умолчанию: сравнить пользу с диагностикой Kotlin и учесть платформенные типы Java до автоматического упрощения."
+    },
+    "detekt:potential-bugs.CharArrayToStringCall": {
+      "what": "Вызов toString() у массива символов вместо получения текста · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val s = \"\"\nval charArray = \"hello😅\".toCharArray()\n\nprintln(\"$s$charArray\") // [C@4f023edb\nprintln(charArray.toString()) // [C@4f023edb\nprintln(s + charArray) // [C@4f023edb",
+      "recommendation": "Вкл: toString() массива символов не возвращает его текстовое содержимое."
+    },
+    "detekt:potential-bugs.Deprecation": {
+      "what": "Использование устаревших API. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\n@Deprecated(\"deprecation message\")\nabstract class Foo {\n    abstract fun bar() : Int\n\n    fun baz() {\n    }\n}\n\nabstract class Oof : Foo() {\n    fun spam() {\n    }\n}",
+      "recommendation": "Потом: сверить с предупреждениями компилятора; замена deprecated API должна поддерживаться минимальной версией приложения."
+    },
+    "detekt:potential-bugs.DontDowncastCollectionTypes": {
+      "what": "Приведение неизменяемой коллекции к изменяемой (List к MutableList). · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val list : List<Int> = getAList()\nif (list is MutableList) {\n    list.add(42)\n}\n\n(list as MutableList).add(42)",
+      "recommendation": "Вкл как предупреждение — контракт List не гарантирует возможность изменения."
+    },
+    "detekt:potential-bugs.DoubleMutabilityForCollection": {
+      "what": "var вместе с изменяемой коллекцией: изменять можно двумя способами. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "var myList = mutableListOf(1,2,3)\nvar mySet = mutableSetOf(1,2,3)\nvar myMap = mutableMapOf(\"answer\" to 42)",
+      "recommendation": "Выкл: использование изменяемого состояния ещё не означает ошибку жизненного цикла; проверить реальный контракт владения на ревью."
+    },
+    "detekt:potential-bugs.ElseCaseInsteadOfExhaustiveWhen": {
+      "what": "else в when, который и так покрывает все варианты. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "enum class Color {\n    RED,\n    GREEN,\n    BLUE\n}\n\nwhen(c) {\n    Color.RED -> {}\n    Color.GREEN -> {}\n    else -> {}\n}",
+      "recommendation": "Вкл как предупреждение: новое состояние не должно незаметно уходить в else; для внешних enum возможны исключения."
+    },
+    "detekt:potential-bugs.EqualsAlwaysReturnsTrueOrFalse": {
+      "what": "equals() всегда возвращает true или всегда false. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "override fun equals(other: Any?): Boolean {\n    return true\n}",
+      "recommendation": "Вкл: нарушенный контракт равенства проявляется вдали от реализации — например, при поиске ключа в Map."
+    },
+    "detekt:potential-bugs.EqualsWithHashCodeExist": {
+      "what": "equals() без hashCode(). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class Foo {\n\n    override fun equals(other: Any?): Boolean {\n        return super.equals(other)\n    }\n}",
+      "recommendation": "Вкл: нарушенный контракт равенства проявляется вдали от реализации — например, при поиске ключа в Map."
+    },
+    "detekt:potential-bugs.ExitOutsideMain": {
+      "what": "Завершение процесса (exitProcess, System.exit) вне main. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun randomFunction() {\n    val result = doWork()\n    if (result == FAILURE) {\n        exitProcess(2)\n    } else {\n        exitProcess(0)\n    }\n}",
+      "recommendation": "Вкл как предупреждение: библиотечная функция не должна неожиданно завершать весь процесс приложения."
+    },
+    "detekt:potential-bugs.ExplicitGarbageCollectionCall": {
+      "what": "Явный вызов сборщика мусора. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "System.gc()\nRuntime.getRuntime().gc()\nSystem.runFinalization()",
+      "recommendation": "Вкл: явная просьба запустить GC в прикладном коде может вызвать лишнюю паузу; бенчмарки рассматривать отдельно."
+    },
+    "detekt:potential-bugs.HasPlatformType": {
+      "what": "Платформенный тип в публичном API без явно указанного типа. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "class Person {\n    fun apiCall() = System.getProperty(\"propertyName\")\n}",
+      "recommendation": "Потом: проверить Java-контракт с известной и неизвестной nullability прежде, чем менять публичный тип."
+    },
+    "detekt:potential-bugs.IgnoredReturnValue": {
+      "what": "Результат функции с @CheckReturnValue игнорируется. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "returnsValue()",
+      "recommendation": "Вкл: вызов мог создать новый результат вместо изменения исходного значения; проверить намерение."
+    },
+    "detekt:potential-bugs.ImplicitDefaultLocale": {
+      "what": "Locale по умолчанию используется неявно при форматировании строк и смене регистра. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "String.format(\"Timestamp: %d\", System.currentTimeMillis())\n\"Timestamp: %d\".format(System.currentTimeMillis())",
+      "recommendation": "Вкл как предупреждение: язык пользователя не должен незаметно менять формат протокольного значения; в UI локаль может быть намеренной."
+    },
+    "detekt:potential-bugs.ImplicitUnitReturnType": {
+      "what": "Функция-выражение без явного типа неявно возвращает Unit. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun errorProneUnit() = println(\"Hello Unit\")\nfun errorProneUnitWithParam(param: String) = param.run { println(this) }\nfun String.errorProneUnitWithReceiver() = run { println(this) }",
+      "recommendation": "Выкл для общего профиля: явный тип результата важнее на границе публичной библиотеки, чем в каждой локальной функции."
+    },
+    "detekt:potential-bugs.InvalidRange": {
+      "what": "Пустой диапазон. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "for (i in 2..1) {}\nfor (i in 1 downTo 2) {}\n\nval range1 = 2 until 1\nval range2 = 2 until 2",
+      "recommendation": "Вкл: пустой диапазон может означать, что цикл или обработка вообще не выполняется."
+    },
+    "detekt:potential-bugs.IteratorHasNextCallsNextMethod": {
+      "what": "hasNext() итератора внутри вызывает next(). · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class MyIterator : Iterator<String> {\n\n    override fun hasNext(): Boolean {\n        return next() != null\n    }\n}",
+      "recommendation": "Вкл: нарушение протокола Iterator может пропускать элементы или неверно обрабатывать конец последовательности."
+    },
+    "detekt:potential-bugs.IteratorNotThrowingNoSuchElementException": {
+      "what": "next() итератора не бросает NoSuchElementException. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class MyIterator : Iterator<String> {\n\n    override fun next(): String {\n        return \"\"\n    }\n}",
+      "recommendation": "Вкл: нарушение протокола Iterator может пропускать элементы или неверно обрабатывать конец последовательности."
+    },
+    "detekt:potential-bugs.LateinitUsage": {
+      "what": "Использование lateinit. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class Foo {\n    private lateinit var i1: Int\n    lateinit var i2: Int\n}",
+      "recommendation": "Выкл: использование изменяемого состояния ещё не означает ошибку жизненного цикла; проверить реальный контракт владения на ревью."
+    },
+    "detekt:potential-bugs.MapGetWithNotNullAssertionOperator": {
+      "what": "map[key]!! вместо безопасного доступа к значению. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val map = emptyMap<String, String>()\nmap[\"key\"]!!\n\nval map = emptyMap<String, String>()\nmap.get(\"key\")!!",
+      "recommendation": "Вкл: отсутствие ключа превращает !! в падение. Проверить, гарантировано ли наличие ключа."
+    },
+    "detekt:potential-bugs.MissingPackageDeclaration": {
+      "what": "В файле нет объявления package. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\npackage foo.bar\n\nclass C",
+      "recommendation": "Выкл для общего профиля: ограничение структуры пакетов может быть полезно библиотеке, но не универсально для Kotlin-файлов."
+    },
+    "detekt:potential-bugs.MissingSuperCall": {
+      "what": "Переопределение пропускает обязательный вызов родительского метода · проверка с типами. Сейчас в .5: вкл.",
+      "example": "open class ParentClass {\n    @@CallSuper\n    open fun someMethod(arg: Int) {\n    }\n}\nclass MyClass : ParentClass() {\n    override fun someMethod(arg: Int) {\n        doSomething()\n    }\n}",
+      "recommendation": "Вкл: если контракт требует super, пропуск может нарушить жизненный цикл или инициализацию."
+    },
+    "detekt:potential-bugs.MissingUseCall": {
+      "what": "Проверка закрытия ресурса через use · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val myCloseable = MyCloseable()\n// do stuff with myCloseable\n\nMyClosable().doStuff()\n\nfunctionThatReturnsClosable().doStuff()",
+      "recommendation": "Вкл как предупреждение: проверить, кто закрывает ресурс; не закрывать за вызывающий код объект, который ему принадлежит."
+    },
+    "detekt:potential-bugs.NullCheckOnMutableProperty": {
+      "what": "Проверка на null у изменяемого свойства: после проверки значение могло измениться. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "class A(private var a: Int?) {\n    fun foo() {\n        if (a != null) {\n            println(2 + a!!)\n        }\n    }\n}",
+      "recommendation": "Вкл как предупреждение: повторное чтение изменяемого свойства может отличаться от проверенного значения."
+    },
+    "detekt:potential-bugs.NullableToStringCall": {
+      "what": "toString() на nullable значении может вернуть строку \"null\". · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun foo(a: Any?): String {\n    return a.toString()\n}\n\nfun bar(a: Any?): String {\n    return \"$a\"\n}",
+      "recommendation": "Вкл как предупреждение: проверить, не попадёт ли строка «null» в интерфейс вместо значения."
+    },
+    "detekt:potential-bugs.PropertyUsedBeforeDeclaration": {
+      "what": "Свойство используется раньше, чем объявлено. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "class C {\n    private val number\n        get() = if (isValid) 1 else 0\n\n    val list = listOf(number)\n\n    private val isValid = true\n}\n\nfun main() {\n    println(C().list) // [0]\n}",
+      "recommendation": "Вкл как предупреждение: порядок инициализации может влиять на результат; отличать реальное чтение от отложенной лямбды."
+    },
+    "detekt:potential-bugs.UnconditionalJumpStatementInLoop": {
+      "what": "Цикл с безусловным break, continue или return. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "for (i in 1..2) break",
+      "recommendation": "Вкл как предупреждение: проверить, выполняются ли задуманные итерации; безусловный continue не равен выходу из цикла."
+    },
+    "detekt:potential-bugs.UnnamedParameterUse": {
+      "what": "Использование параметра без имени в вызове, где смысл аргумента неочевиден · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun log(enabled: Boolean, shouldLog: Boolean) {\n    if (shouldLog) println(enabled)\n}\nfun test() {\n    log(false, true)\n}\n\n// allowAdjacentDifferentTypeParams = false\nfun logMsg(msg: String, shouldLog: Boolean) {\n    if(shouldLog) println(msg)\n}\nfun test() {\n    logMsg(\"test\", true)\n}\n\n// allowSingleParamUse = false and allowAdjacentDifferentTypeParams = false\nfun logMsg(msg: String) {\n    println(msg)\n}\nfun test() {\n    logMsg(\"test\")\n}\n\n// ignoreArgumentsMatchingNames = false\nfun test(enabled: Boolean, shouldLog: Boolean) {\n    log(enabled, shouldLog)\n}",
+      "recommendation": "Потом: проверить случаи с неоднозначными аргументами и сверить пересечение с правилом NamedArguments."
+    },
+    "detekt:potential-bugs.UnnecessaryNotNullCheck": {
+      "what": "Лишний requireNotNull или checkNotNull. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "var string = \"foo\"\nprintln(requireNotNull(string))",
+      "recommendation": "Выкл по умолчанию: сравнить пользу с диагностикой Kotlin и учесть платформенные типы Java до автоматического упрощения."
+    },
+    "detekt:potential-bugs.UnnecessaryNotNullOperator": {
+      "what": "Лишний оператор !!. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val a = 1\nval b = a!!",
+      "recommendation": "Выкл по умолчанию: сравнить пользу с диагностикой Kotlin и учесть платформенные типы Java до автоматического упрощения."
+    },
+    "detekt:potential-bugs.UnnecessarySafeCall": {
+      "what": "Лишний оператор безопасного вызова ?. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val a: String = \"\"\nval b = a?.length",
+      "recommendation": "Выкл по умолчанию: сравнить пользу с диагностикой Kotlin и учесть платформенные типы Java до автоматического упрощения."
+    },
+    "detekt:potential-bugs.UnreachableCatchBlock": {
+      "what": "Недостижимый блок catch. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun test() {\n    try {\n        foo()\n    } catch (t: Throwable) {\n        bar()\n    } catch (e: Exception) {\n        // Unreachable\n        baz()\n    }\n}",
+      "recommendation": "Вкл: более общий catch может перехватить ошибку до специализированного обработчика."
+    },
+    "detekt:potential-bugs.UnreachableCode": {
+      "what": "Недостижимый код. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "for (i in 1..2) {\n    break\n    println() // unreachable\n}\n\nthrow IllegalArgumentException()\nprintln() // unreachable\n\nfun f() {\n    return\n    println() // unreachable\n}",
+      "recommendation": "Потом: отделить полезный сигнал от дублей диагностики компилятора."
+    },
+    "detekt:potential-bugs.UnsafeCallOnNullableType": {
+      "what": "Вызов через !! на nullable значении. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "fun foo(str: String?) {\n    println(str!!.length)\n}",
+      "recommendation": "Вкл как предупреждение: при !! проверить гарантию non-null, а не переписывать все места подряд."
+    },
+    "detekt:potential-bugs.UnsafeCast": {
+      "what": "Приведение типа, которое никогда не сработает. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo(s: String) {\n    println(s as Int)\n}\n\nfun bar(s: String) {\n    println(s as? Int)\n}",
+      "recommendation": "Выкл: сообщает о заведомо невозможном приведении, которое уже диагностирует компилятор."
+    },
+    "detekt:potential-bugs.UnusedUnaryOperator": {
+      "what": "Унарный оператор, результат которого нигде не используется. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "val x = 1 + 2\n    + 3 + 4\nprintln(x) // 3",
+      "recommendation": "Вкл как предупреждение: результат операции может теряться. До удаления проверить побочные эффекты."
+    },
+    "detekt:potential-bugs.UselessPostfixExpression": {
+      "what": "Постфиксный ++ или -- без использования результата. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "var i = 0\ni = i--\ni = 1 + i++\ni = i++ + 1\n\nfun foo(): Int {\n    var i = 0\n    // ...\n    return i++\n}",
+      "recommendation": "Вкл как предупреждение: результат операции может теряться. До удаления проверить побочные эффекты."
+    },
+    "detekt:potential-bugs.WrongEqualsTypeParameter": {
+      "what": "equals() принимает параметр не того типа. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class Foo {\n\n    fun equals(other: String): Boolean {\n        return super.equals(other)\n    }\n}",
+      "recommendation": "Вкл: нарушенный контракт равенства проявляется вдали от реализации — например, при поиске ключа в Map."
+    },
+    "detekt:style.AbstractClassCanBeConcreteClass": {
+      "what": "Абстрактный класс можно сделать конкретным · проверка с типами. Сейчас в .5: выкл.",
+      "example": "abstract class OnlyConcreteMembersInAbstractClass { // violation: no abstract members\n\n    val i: Int = 0\n    fun f() { }\n}",
+      "recommendation": "Выкл: Абстрактный класс можно сделать конкретным. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.AbstractClassCanBeInterface": {
+      "what": "Абстрактный класс можно представить интерфейсом · проверка с типами. Сейчас в .5: выкл.",
+      "example": "abstract class OnlyAbstractMembersInAbstractClass { // violation: no concrete members\n    abstract val i: Int\n    abstract fun f()\n}\n\nsealed class ScreenState { // violation - no concrete members\n    data class Success(val data: Int) : ScreenState()\n    data class Failure(val reason: String : ScreenState()\n    data object Empty : ScreenState()\n}",
+      "recommendation": "Выкл: Абстрактный класс можно представить интерфейсом. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.AlsoCouldBeApply": {
+      "what": "Блок also, где только it-выражения, можно заменить на apply. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Buzz().also {\n    it.init()\n    it.block()\n}",
+      "recommendation": "Выкл: Оставить необязательным соглашением: also и apply выражают одинаково допустимые способы записи, а новый implicit this может затруднить DSL-resolution. Исправляемой ошибки в одном лишь повторении it нет."
+    },
+    "detekt:style.BracesOnIfStatements": {
+      "what": "Правила фигурных скобок в if. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "// singleLine = 'never'\nif (a) { b } else { c }\n\nif (a) { b } else c\n\nif (a) b else { c; d }\n\n// multiLine = 'never'\nif (a) {\n    b\n} else {\n    c\n}\n\n// singleLine = 'always'\nif (a) b else c\n\nif (a) { b } else c\n\n// multiLine = 'always'\nif (a) {\n    b\n} else\n    c\n\n// singleLine = 'consistent'\nif (a) b else { c }\nif (a) b else if (c) d else { e }\n\n// multiLine = 'consistent'\nif (a)\n    b\nelse {\n    c\n}\n\n// singleLine = 'necessary'\nif (a) { b } else { c; d }\n\n// multiLine = 'necessary'\nif (a) {\n    b\n    c\n} else if (d) {\n    e\n} else {\n    f\n}",
+      "recommendation": "Выкл: Оставить один ktlint-владелец; проверить согласованный профиль на single-line, multiline condition и else-if. Исключается дополнительная Detekt-диагностика, не требование безопасности. Detekt default singleLine=never запрещает скобки там, где ktlint допускает; multiLine=always и consistency пересекаются, но не эквивалентны. Не удалять скобки по двум конфликтующим владельцам."
+    },
+    "detekt:style.BracesOnWhenStatements": {
+      "what": "Правила фигурных скобок в ветках when. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "// singleLine = 'never'\nwhen (a) {\n    1 -> { f1() } // Not allowed.\n    2 -> f2()\n}\n// multiLine = 'never'\nwhen (a) {\n    1 -> { // Not allowed.\n        f1()\n    }\n    2 -> f2()\n}\n// singleLine = 'necessary'\nwhen (a) {\n    1 -> { f1() } // Unnecessary braces.\n    2 -> f2()\n}\n// multiLine = 'necessary'\nwhen (a) {\n    1 -> { // Unnecessary braces.\n        f1()\n    }\n    2 -> f2()\n}\n\n// singleLine = 'consistent'\nwhen (a) {\n    1 -> { f1() }\n    2 -> f2()\n}\n// multiLine = 'consistent'\nwhen (a) {\n    1 ->\n        f1() // Missing braces.\n    2 -> {\n        f2()\n        f3()\n    }\n}\n\n// singleLine = 'always'\nwhen (a) {\n    1 -> { f1() }\n    2 -> f2() // Missing braces.\n}\n// multiLine = 'always'\nwhen (a) {\n    1 ->\n        f1() // Missing braces.\n    2 -> {\n        f2()\n        f3()\n    }\n}",
+      "recommendation": "Выкл: Проверить active ktlint when-entry-bracing под выбранным code_style и lambda-valued branches; не объявлять настройки эквивалентными. Detekt singleLine=necessary/multiLine=consistent не совпадает с ktlint1.8 when-entry-bracing: последний добавляет скобки всем при любом block/multiline body. Ветка, возвращающая lambda, требует отдельной защиты."
+    },
+    "detekt:style.CanBeNonNullable": {
+      "what": "Nullable переменную можно объявить non-null. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "class A {\n    var a: Int? = 5\n\n    fun foo() {\n        a = 6\n    }\n}\n\nclass A {\n    val a: Int?\n        get() = 5\n}\n\nfun foo() {\n    var a: Int? = 5\n    a = 6\n}\n\nfun foo(a: Int?) {\n    val b = a!! + 2\n}\n\nfun foo(a: Int?) {\n    if (a != null) {\n        println(a)\n    }\n}\n\nfun foo(a: Int?) {\n    if (a == null) return\n    println(a)\n}",
+      "recommendation": "Потом: Разделить private property и public null-tolerant parameter; typed positive/negative, Java/serialization/DI вызовы и compile клиентов. Анализ файла не доказывает внешние/reflective записи; параметр с if (x==null) return законно принимает null, смена типа убирает этот контракт. Kotlin/JVM nullability и клиенты меняются."
+    },
+    "detekt:style.CascadingCallWrapping": {
+      "what": "Если один вызов цепочки перенесён на новую строку, переносить все. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "foo()\n    .bar().baz()",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.ClassOrdering": {
+      "what": "Порядок членов класса по соглашению Kotlin. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class OutOfOrder {\n    companion object {\n        const val IMPORTANT_VALUE = 3\n    }\n\n    fun returnX(): Int {\n        return x\n    }\n\n    private val x = 2\n}",
+      "recommendation": "Выкл: Порядок properties/init → constructors → methods → companion — дополнительная договорённость для навигации, не доказанная ошибка. Сохранить взаимный порядок property/init и не объявлять перемещение деклараций безопасным форматированием."
+    },
+    "detekt:style.CollapsibleIfStatements": {
+      "what": "Вложенные if можно объединить в один. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val i = 1\nif (i > 0) {\n    if (i < 5) {\n        println(i)\n    }\n}",
+      "recommendation": "Выкл: Сворачивание двух lone if в && уменьшает вложенность, но не устраняет ошибку и иногда ухудшает чтение сложного условия. Оставить локальным советом, а не общим отчётом о дефектах."
+    },
+    "detekt:style.DataClassContainsFunctions": {
+      "what": "Функции внутри data class, кроме функций-конвертеров. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "data class DataClassWithFunctions(val i: Int) {\n    fun foo() { }\n}",
+      "recommendation": "Выкл: Не вводить общий запрет функций; если DTO-профиль согласуют, выделить пакеты, проверить validate/operator/mapper и цену API-изменения. Domain data class законно инкапсулирует invariant/derived behavior. Реализация допускает override и prefix to, опционально operators; вынесение функции может сломать API/инварианты."
+    },
+    "detekt:style.DataClassShouldBeImmutable": {
+      "what": "var внутри data class. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "data class MutableDataClass(var i: Int) {\n    var s: String? = null\n}",
+      "recommendation": "Вкл как предупреждение: обсудить, действительно ли свойство модели должно меняться."
+    },
+    "detekt:style.DestructuringDeclarationWithTooManyEntries": {
+      "what": "Деструктуризация со слишком многими элементами. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "data class TooManyElements(val a: Int, val b: Int, val c: Int, val d: Int)\nval (a, b, c, d) = TooManyElements(1, 2, 3, 4)",
+      "recommendation": "Выкл: Именованные свойства могут быть понятнее длинной позиционной распаковки, но default 3 не обоснован командной выборкой. Не предлагать общий отчёт с произвольным лимитом; componentN и getter не обязаны быть взаимозаменяемы."
+    },
+    "detekt:style.DoubleNegativeExpression": {
+      "what": "Двойное отрицание в выражении · проверка с типами. Сейчас в .5: выкл.",
+      "example": "isValid.not().not()\n!isValid.not()\n!!isValid",
+      "recommendation": "Выкл: Двойное отрицание в выражении. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.DoubleNegativeLambda": {
+      "what": "Двойное отрицание в лямбде (например takeUnless с отрицанием). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun Int.evenOrNull() = takeUnless { it % 2 != 0 }",
+      "recommendation": "Выкл: Убирать двойное отрицание полезно при ручном чтении всей lambda, но detector ищет отдельные отрицания/части имён и не строит эквивалентное положительное выражение. Не делать сообщение Use all основанием механической замены составного none."
+    },
+    "detekt:style.EqualsNullCall": {
+      "what": "equals(null) вместо == null. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun isNull(str: String) = str.equals(null)",
+      "recommendation": "Вкл: для проверки на null есть == null; вызов equals здесь обычно выражает другое намерение."
+    },
+    "detekt:style.EqualsOnSignatureLine": {
+      "what": "Знак = функции-выражения должен быть на строке сигнатуры. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun stuff(): Int\n    = 5\n\nfun <V> foo(): Int where V : Int\n    = 5",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.ExplicitCollectionElementAccessMethod": {
+      "what": "get() и set() вместо оператора []. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val map = mutableMapOf<String, String>()\nmap.put(\"key\", \"value\")\nval value = map.get(\"key\")",
+      "recommendation": "Выкл: get/set/put против [] — выбор идиомы, а не ошибка доступа к коллекции. Реализация ограничивает setter неиспользуемым результатом, однако общего преимущества над явным методом не установлено."
+    },
+    "detekt:style.ExplicitItLambdaMultipleParameters": {
+      "what": "Неявный it при нескольких параметрах в окружающем вызове · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "collection.zipWithNext { it, next -> Pair(it, next) }",
+      "recommendation": "Выкл: Неявный it при нескольких параметрах в окружающем вызове. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.ExplicitItLambdaParameter": {
+      "what": "Явный параметр it в лямбде. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "a?.let { it -> it.plus(1) }\nfoo.flatMapObservable { it -> Observable.fromIterable(it) }\nlistOfPairs.map(::second).forEach { it ->\n    it.execute()\n}",
+      "recommendation": "Выкл: Удалять явное it или давать ему имя — дополнительное соглашение о читаемости lambda. Само наличие { it -> } не ошибка; typed/multiarg и вложенные lambda нужно рассматривать вместе с MultilineLambdaItParameter."
+    },
+    "detekt:style.ExpressionBodySyntax": {
+      "what": "Функцию с единственным return можно записать как выражение. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun stuff(): Int {\n    return 5\n}",
+      "recommendation": "Выкл: Оставить formatter-владельца для функций; отдельно решить, нужен ли accessor gap, проверить тип результата и early-return Elvis. Функции пересекаются с ktlint function-expression-body, но Detekt охватывает accessors, а ktlint режим зависит от style. Удаление явного return type при переписывании может сузить публичный API."
+    },
+    "detekt:style.ForbiddenAnnotation": {
+      "what": "Запрещённые аннотации из настройки. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "@@SuppressWarnings(\"unused\")\nclass SomeClass()",
+      "recommendation": "Потом: нужен конкретный запрещённый API или подавление и понятное исключение; включение проверки само по себе не задаёт политику."
+    },
+    "detekt:style.ForbiddenComment": {
+      "what": "Запрещённые маркеры в комментариях: TODO:, FIXME:, STOPSHIP:. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "val a = \"\" // TODO: remove please\n/**\n * FIXME: this is a hack\n */\nfun foo() { }\n/* STOPSHIP: */",
+      "recommendation": "Вкл как напоминание: TODO может обозначать незавершённый сценарий. Сам комментарий не доказывает дефект."
+    },
+    "detekt:style.ForbiddenImport": {
+      "what": "Запрещённые импорты из настройки. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "import kotlin.jvm.JvmField\nimport kotlin.SinceKotlin",
+      "recommendation": "Выкл для текущей задачи: запрет импортов DTO частично дублирует LayerForbiddenDependency, а отдельный список запрещённых API не задан."
+    },
+    "detekt:style.ForbiddenMethodCall": {
+      "what": "Запрещённые вызовы методов и конструкторов из настройки. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun main() {\n    println()\n    val myPrintln : () -> Unit = ::println\n    kotlin.io.print(\"Hello, World!\")\n}",
+      "recommendation": "Потом: нужен конкретный запрещённый API или подавление и понятное исключение; включение проверки само по себе не задаёт политику."
+    },
+    "detekt:style.ForbiddenNamedParam": {
+      "what": "Именованные аргументы из настроенного списка запретов · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo() {\n    // `id =` here adds no value\n    painterResource(id = R.drawable.ic_close)\n}",
+      "recommendation": "Потом: нужен конкретный запрещённый API или подавление и понятное исключение; включение проверки само по себе не задаёт политику."
+    },
+    "detekt:style.ForbiddenOptIn": {
+      "what": "Использование запрещённого профилем opt-in · проверка с типами. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\npackage annotations\n\n@RequiresOptIn(message = \"This API is forbidden.\")\n@Retention(AnnotationRetention.BINARY)\n@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)\nannotation class ForbiddenApi\n\n@RequiresOptIn(message = \"This API is not allowed.\")\n@Retention(AnnotationRetention.BINARY)\n@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)\nannotation class DoNotUseApi\n\n@RequiresOptIn(message = \"This API is ok to be used.\")\n@Retention(AnnotationRetention.BINARY)\n@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)\nannotation class AllowedApi",
+      "recommendation": "Потом: нужен конкретный запрещённый API или подавление и понятное исключение; включение проверки само по себе не задаёт политику."
+    },
+    "detekt:style.ForbiddenSuppress": {
+      "what": "Подавление запрещённых правил через @Suppress. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "package foo\n\n// When the rule \"MaximumLineLength\" is forbidden\n@@Suppress(\"MaximumLineLength\", \"UNCHECKED_CAST\")\nclass Bar",
+      "recommendation": "Потом: нужен конкретный запрещённый API или подавление и понятное исключение; включение проверки само по себе не задаёт политику."
+    },
+    "detekt:style.ForbiddenVoid": {
+      "what": "Использование Void вместо Unit. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "runnable: () -> Void\nvar aVoid: Void? = null",
+      "recommendation": "Выкл: Не предлагать blanket-отчёт Unit вместо Void: JVM/Java generic-контракты не эквивалентны, а default не исключает overrides и generics. Польза для собственных Kotlin-функций не оправдывает шум и опасные советы для CompletableFuture<Void>."
+    },
+    "detekt:style.FunctionOnlyReturningConstant": {
+      "what": "Функция, которая только возвращает константу. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun functionReturningConstantString() = \"1\"",
+      "recommendation": "Выкл: Функция, возвращающая константу, может намеренно задавать API, DI или callable-reference контракт. Для внутреннего helper это необязательный design-совет, но не основание общего отчёта об ошибках."
+    },
+    "detekt:style.LoopWithTooManyJumpStatements": {
+      "what": "Цикл с несколькими break и continue. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val strs = listOf(\"foo, bar\")\nfor (str in strs) {\n    if (str == \"bar\") {\n        break\n    } else {\n        continue\n    }\n}",
+      "recommendation": "Выкл: Не предлагать default maxJumpCount=1: break и guard-continue могут делать алгоритм яснее, а подгонка под счётчик увеличит вложенность. Реализация не учитывает return как аналогичный выход, поэтому это не универсальная оценка сложности."
+    },
+    "detekt:style.MagicNumber": {
+      "what": "«Магические числа» в коде без имени-константы. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class User {\n\n    fun checkName(name: String) {\n        if (name.length > 42) {\n            throw IllegalArgumentException(\"username is too long\")\n        }\n        // ...\n    }\n}",
+      "recommendation": "Выкл: Не вводить широкий общий запрет чисел. Приоритет — отдельный эксперимент на бизнес-ограничениях; NurDimens/UI проверять другой, согласованной областью."
+    },
+    "detekt:style.MandatoryBracesLoops": {
+      "what": "Многострочные for и while без фигурных скобок. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "for (i in 0..10)\n    println(i)\n\nwhile (true)\n    println(\"Hello, world\")\n\ndo\n    println(\"Hello, world\")\nwhile (true)",
+      "recommendation": "Выкл: Проверить for/while/do с multiline condition/comment и empty body выбранным ktlint; не обещать полную тождественность диагностики. Реализации ktlint multiline-loop и Detekt имеют разную проверку newline; Detekt inspect rightParenthesis/siblings, ktlint whole loop body. Два владельца не нужны."
+    },
+    "detekt:style.MaxChainedCallsOnSameLine": {
+      "what": "Слишком длинная цепочка вызовов в одной строке. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "a().b().c().d().e().f()",
+      "recommendation": "Выкл: Единый formatter и выбор threshold на обычных цепях/Modifier; повторить известный padding conflict перед совместным профилем. Default maxChainedCalls=5 не выводится из читаемости; typed resolution отличает package/class от call. Пересечение с ktlint chain-method-continuation threshold частичное, custom Modifier policy может конфликтовать."
+    },
+    "detekt:style.MaxLineLength": {
+      "what": "Строка кода длиннее допустимой. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass MaxLineLength {\n    companion object {\n        val LOREM_IPSUM = \"Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.\"\n\n        val A_VERY_LONG_MULTI_LINE = $TQ\n            This is another very very very very very very very very, very long multiline String that will break the MaxLineLength\"\n        $TQ.trimIndent()\n    }\n\n    val loremIpsumField = \"Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.\"\n\n    val longMultiLineField = $TQ\n            This is another very very very very very very very very\n            very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very\n        ",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.MayBeConstant": {
+      "what": "Свойство можно объявить константой · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val myConstant = \"abc\"",
+      "recommendation": "Выкл: Свойство можно объявить константой. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.ModifierOrder": {
+      "what": "Неверный порядок модификаторов Kotlin (public, final, override...). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "lateinit internal val str: String",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.MultilineLambdaItParameter": {
+      "what": "Многострочная лямбда с неявным it. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val digits = 1234.let {\n    println(it)\n    listOf(it)\n}\n\nval digits = 1234.let { it ->\n    println(it)\n    listOf(it)\n}\n\nval flat = listOf(listOf(1), listOf(2)).mapIndexed { index, it ->\n    println(it)\n    it + index\n}",
+      "recommendation": "Выкл: Осмысленное имя может облегчить чтение длинной lambda, но перенос одного statement форматтером не делает it ошибкой. Требование имени оставить командным соглашением, не новым общим report о качестве."
+    },
+    "detekt:style.MultilineRawStringIndentation": {
+      "what": "Несогласованные отступы в многострочных raw-строках. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val a = \"\"\"\nHello World!\nHow are you?\n\"\"\".trimMargin()\n\nval a = \"\"\"\n        Hello World!\n        How are you?\n        \"\"\".trimMargin()",
+      "recommendation": "Выкл: Для formatter-владельца сравнить runtime bytes raw strings; trimMargin/custom-method gap рассмотреть отдельно, не добавлять общий Detekt поверх. ktlint string-template-indent перекрывает trimIndent, но Detekt допускает trimMargin/custom names. Изменение внутреннего whitespace может менять содержимое, особенно margin prefix/интерполяции."
+    },
+    "detekt:style.NestedClassesVisibility": {
+      "what": "Вложенный класс с лишней видимостью. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "internal class Outer {\n    // explicit public modifier still results in an internal nested class\n    public class Nested\n}",
+      "recommendation": "Выкл: Явный public внутри internal Outer может вводить в заблуждение, но это корректная декларация и частичное пересечение с RedundantVisibilityModifierRule. Не предлагать два отчёта об одной видимости; при согласовании стиля выбрать владельца."
+    },
+    "detekt:style.NewLineAtEndOfFile": {
+      "what": "Файл не заканчивается переводом строки. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: style → NewLineAtEndOfFile → active: true",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.NoTabs": {
+      "what": "Табуляция вместо пробелов. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass NoTabsPositive {\n${TAB}fun methodOk() { // reports 3\n${TAB}${TAB}println(\"A message\")\n\n$TAB}\n\n  val str = \"${'$'}{${TAB}${TAB}methodOk()}\" // reports 1\n  val multiStr = $TQ${'$'}{${TAB}methodOk()}$TQ // reports 1\n}",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.NullableBooleanCheck": {
+      "what": "Проверка Boolean? через ?: вместо ==. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "value ?: true\nvalue ?: false",
+      "recommendation": "Выкл: b ?: false и b == true — допустимые альтернативы записи nullable Boolean, а не дефект и исправление. Сохранить необязательный выбор формы, отдельно различая b ?: true и b != false."
+    },
+    "detekt:style.ObjectLiteralToLambda": {
+      "what": "Анонимный object с одним методом можно заменить лямбдой. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "object : Foo {\n    override fun bar() {\n    }\n}",
+      "recommendation": "Выкл: SAM-lambda компактнее объекта, но сам объект корректен и может намеренно обеспечивать identity/lifecycle слушателя. Оставить точечным design-советом, не отчётом о предотвращённых ошибках или гарантированном ускорении."
+    },
+    "detekt:style.OptionalAbstractKeyword": {
+      "what": "Лишний модификатор abstract. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "abstract interface Foo { // abstract keyword not needed\n\n    abstract fun x() // abstract keyword not needed\n    abstract var y: Int // abstract keyword not needed\n}",
+      "recommendation": "Выкл: Удаление abstract из interface/member уменьшает синтаксический шум без самостоятельной защитной функции. Это допустимая необязательная чистка; ktlint modifier-order не является её полным дублем."
+    },
+    "detekt:style.OptionalUnit": {
+      "what": "Лишний Unit как тип результата или выражение. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo(): Unit {\n    return Unit\n}\nfun foo() = Unit\n\nfun doesNothing() {\n    Unit\n}",
+      "recommendation": "Выкл: Для signatures оставить no-unit-return; extra Detekt scope не включать без typed test ожидаемого ()->Unit и generic overload до/после. Нет @RequiresTypeResolution: при EMPTY context хвост Unit может маркироваться без value-use знания. Удаление последнего Unit способно изменить inferred return type lambda/функции; explicit Unit у expression-body иногда обязателен."
+    },
+    "detekt:style.ProtectedMemberInFinalClass": {
+      "what": "protected в классе, который нельзя наследовать. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "class ProtectedMemberInFinalClass {\n    protected var i = 0\n}",
+      "recommendation": "Вкл как предупреждение: проверить смысл protected у класса, который нельзя наследовать."
+    },
+    "detekt:style.RangeUntilInsteadOfRangeTo": {
+      "what": "Можно выразить полуоткрытый диапазон через ..< · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "for (i in 0..10 - 1) {}\nval range = 0..10 - 1",
+      "recommendation": "Выкл: Можно выразить полуоткрытый диапазон через ..<. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.RedundantConstructorKeyword": {
+      "what": "Лишнее слово constructor · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "data class Foo constructor(val foo: Int)",
+      "recommendation": "Выкл: Лишнее слово constructor. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.RedundantExplicitType": {
+      "what": "Тип локальной переменной указан явно, хотя выводится сам. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun function() {\n    val x: String = \"string\"\n}",
+      "recommendation": "Выкл: Явный локальный тип может документировать намерение, даже если выводится из initializer. Оставить необязательной чисткой, без общего запрета explicit types и без обещания неизменности generic inference."
+    },
+    "detekt:style.RedundantHigherOrderMapUsage": {
+      "what": "Лишний map, который не меняет элементы. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo(list: List<Int>): List<Int> {\n    return list\n        .filter { it > 5 }\n        .map { it }\n}\n\nfun bar(list: List<Int>): List<Int> {\n    return list\n        .filter { it > 5 }\n        .map {\n            doSomething(it)\n            it\n        }\n}\n\nfun baz(set: Set<Int>): List<Int> {\n    return set.map { it }\n}",
+      "recommendation": "Потом: Не предлагать текущий совет удалить list.map { it } без семантической проверки: для mutable backing list это может уничтожить намеренный snapshot. Реализация различает List/Set/Sequence, но не доказывает ненужность отдельного результата или отсутствия алиасинга."
+    },
+    "detekt:style.RedundantVisibilityModifier": {
+      "what": "Избыточное указание видимости · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "public interface Foo { // public per default\n\n    public fun bar() // public per default\n}",
+      "recommendation": "Выкл: Избыточное указание видимости. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.ReturnCount": {
+      "what": "Слишком много return в одной функции. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun foo(i: Int): String {\n    when (i) {\n        1 -> return \"one\"\n        2 -> return \"two\"\n        else -> return \"other\"\n    }\n}",
+      "recommendation": "Выкл: Не предлагать общий max=2: ранние возвраты часто снижают вложенность, а default считает guard clauses. Число return само по себе не даёт оснований требовать рефакторинг."
+    },
+    "detekt:style.SafeCast": {
+      "what": "Проверку is с последующим приведением можно заменить на as?. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun numberMagic(number: Number) {\n    val i = if (number is Int) number else null\n    // ...\n}",
+      "recommendation": "Выкл: as? понятнее для простого стабильного локального значения, но if(is)/else null уже корректен. Оставить точечным советом: правило ограничивает имя/ветки по PSI, не доказывает стабильность unqualified property getter."
+    },
+    "detekt:style.SerialVersionUIDInSerializableClass": {
+      "what": "Serializable-класс без serialVersionUID. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class IncorrectSerializable : Serializable {\n\n    companion object {\n        val serialVersionUID = 1 // wrong declaration for UID\n    }\n}",
+      "recommendation": "Потом: Польза явного UID реальна только при контракте Java serialization, но detector узнаёт лишь точный текст Serializable и пропускает FQN/alias/наследование. До выделения настоящего serialization-scope и проверки совместимости streams не предлагать даже условный обязательный профиль с произвольным 1L."
+    },
+    "detekt:style.SpacingAfterPackageAndImports": {
+      "what": "Пустые строки после package и import · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "package foo\nimport a.b\nclass Bar { }",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.StringShouldBeRawString": {
+      "what": "Строку удобнее записать как raw-строку. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val windowJson = \"{\\n\" +\n                 \"  \\\"window\\\": {\\n\" +\n                 \"    \\\"title\\\": \\\"Sample Quantum With AI and ML Widget\\\",\\n\" +\n                 \"    \\\"name\\\": \\\"main_window\\\",\\n\" +\n                 \"    \\\"width\\\": 500,\\n\" +\n                 \"    \\\"height\\\": 500\\n\" +\n                 \"  }\\n\" +\n                 \"}\"\n\nval patRegex = \"/^(\\\\/[^\\\\/]+){0,2}\\\\/?\\$/gm\\n\"",
+      "recommendation": "Выкл: Raw string может облегчить чтение regex, но число escapes не определяет дефект, а default 2 не обоснован. Смена формы допустима только при сохранении содержимого строки, не путать её с удалением обратных слешей."
+    },
+    "detekt:style.ThrowsCount": {
+      "what": "Слишком много throw в одной функции. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun foo(i: Int) {\n    when (i) {\n        1 -> throw IllegalArgumentException()\n        2 -> throw IllegalArgumentException()\n        3 -> throw IllegalArgumentException()\n    }\n}",
+      "recommendation": "Выкл: Не предлагать общий лимит двух throw: validation может намеренно сообщать несколько разных причин отказа. Замена throw на require/error формально уменьшит счётчик, но не число путей отказа."
+    },
+    "detekt:style.TrailingWhitespace": {
+      "what": "Пробелы в конце строки. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nclass C {\n\n    fun f() {\n        println(\"A message\")\n        println(\"Another message\") ;\n    }\n}",
+      "recommendation": "Выкл в Detekt: оформление правит ktlint; второй источник замечаний усложнит выбор исправления."
+    },
+    "detekt:style.TrimMultilineRawString": {
+      "what": "Многострочная raw-строка без trimMargin() или trimIndent(). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "\"\"\"\n  Hello World!\n  How are you?\n\"\"\"",
+      "recommendation": "Выкл: Не вводить общий запрет untrimmed raw string; для локального SQL/UI случая проверить ожидаемые bytes, margins и interpolation перед рекомендацией. Добавление trimIndent/trimMargin меняет runtime bytes и исключает const-context. Реализация исключает ожидаемые constants и разрешает configurable trimmingMethods, но не знает доменный формат."
+    },
+    "detekt:style.UnderscoresInNumericLiterals": {
+      "what": "Длинные числа без разделителей _. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "const val DEFAULT_AMOUNT = 1000000",
+      "recommendation": "Выкл: Группировка больших десятичных чисел помогает чтению, но default acceptableLength=4 и группы по три — соглашение. Не объявлять нарушение доказательством неверного значения или единиц измерения."
+    },
+    "detekt:style.UnnecessaryAny": {
+      "what": "Лишняя операция any · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val a = 1\nlist.any { it == a }",
+      "recommendation": "Выкл: Лишняя операция any. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.UnnecessaryApply": {
+      "what": "Лишний apply. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "config.apply { version = \"1.2\" } // can be replaced with `config.version = \"1.2\"`\nconfig?.apply { environment = \"test\" } // can be replaced with `config?.environment = \"test\"`\nconfig?.apply { println(version) } // `apply` can be replaced by `let`",
+      "recommendation": "Выкл: Разворачивание короткого apply может сделать код проще, но это чистка scope-function, а не установленная ошибка. Реализация проверяет использование receiver и различает safe-call; эти guards не являются доказательством полной эквивалентности любого ручного патча."
+    },
+    "detekt:style.UnnecessaryBackticks": {
+      "what": "Лишние обратные кавычки вокруг имени. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class `HelloWorld`",
+      "recommendation": "Выкл: У обычного имени backticks действительно избыточны, но не создают самостоятельного риска корректности. Оставить необязательной чисткой с сохранением keywords, имён тестов и string-template границ."
+    },
+    "detekt:style.UnnecessaryBracesAroundTrailingLambda": {
+      "what": "Лишние скобки () перед trailing lambda. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun test() {\n    repeat(10, {\n        println(it)\n    })\n}",
+      "recommendation": "Выкл: Вынос последнего lambda-аргумента — необязательная идиома, не исправление ошибки и не полный дубль ktlint про уже пустые (). Сохранённые detection-контроли подтверждают границы обнаружения, но не compile/overload-equivalence после замены."
+    },
+    "detekt:style.UnnecessaryFilter": {
+      "what": "Лишний filter перед другой операцией. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val x = listOf(1, 2, 3)\n     .filter { it > 1 }\n     .count()\n\nval x = listOf(1, 2, 3)\n     .filter { it > 1 }\n     .isEmpty()",
+      "recommendation": "Потом: Не рекомендовать до устранения противоречия сообщения: pinned 1.23.8 сопоставляет filter(...).isEmpty() с any, а isNotEmpty() с none, то есть предлагает обратный булев результат. Даже исправленный совет short-circuit требует проверки количества вызовов и исключений предиката."
+    },
+    "detekt:style.UnnecessaryFullyQualifiedName": {
+      "what": "Избыточное полное имя типа или символа · проверка с типами. Сейчас в .5: выкл.",
+      "example": "class Foo {\n    fun bar(): java.util.List<String> {\n        val date = java.time.LocalDate.now()\n        return java.util.ArrayList()\n    }\n    fun baz() {\n        kotlin.io.println(\"Hello\")\n    }\n}",
+      "recommendation": "Выкл: Избыточное полное имя типа или символа. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.UnnecessaryInheritance": {
+      "what": "Лишнее наследование (например, от Any). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class A : Any()\nclass B : Object()",
+      "recommendation": "Потом: Для kotlin.Any удаление обычно лишь чистка, однако detector принимает Any()/Object() по тексту без FQN. Не предлагать общий отчёт, способный рекомендовать удалить собственный реальный superclass."
+    },
+    "detekt:style.UnnecessaryInnerClass": {
+      "what": "Лишний модификатор inner у класса. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "class A {\n    val foo = \"BAR\"\n\n    inner class B {\n        val fizz = \"BUZZ\"\n\n        fun printFizz() {\n            println(fizz)\n        }\n    }\n}",
+      "recommendation": "Вкл как предупреждение: проверить, нужна ли удерживаемая ссылка на внешний объект."
+    },
+    "detekt:style.UnnecessaryLet": {
+      "what": "Лишний let. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "a.let { print(it) } // can be replaced with `print(a)`\na.let { it.plus(1) } // can be replaced with `a.plus(1)`\na?.let { it.plus(1) } // can be replaced with `a?.plus(1)`\na?.let { that -> that.plus(1) }?.let { it.plus(1) } // can be replaced with `a?.plus(1)?.plus(1)`\na.let { 1.plus(1) } // can be replaced with `1.plus(1)`\na?.let { 1.plus(1) } // can be replaced with `if (a != null) 1.plus(1)`",
+      "recommendation": "Выкл: Убирать let там, где он мешает чтению, можно локально, но краткость не доказывает дефект. Не вводить одновременно blanket UseLet и UnnecessaryLet; safe-call и порядок вычислений сохранять вручную."
+    },
+    "detekt:style.UnnecessaryParentheses": {
+      "what": "Лишние круглые скобки вокруг выражений. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val local = (5 + 3)\n\nif ((local == 8)) { }\n\nfun foo() {\n    function({ input -> println(input) })\n}",
+      "recommendation": "Выкл: Скобки могут быть синтаксически лишними, но полезными читателю; общее требование удалять их не предотвращает ошибки. Если команда выберет чистку, рассматривать allowForUnclearPrecedence=true, а не default, убирающий визуальную группировку."
+    },
+    "detekt:style.UnnecessaryReversed": {
+      "what": "Избыточный разворот коллекции · проверка с типами. Сейчас в .5: выкл.",
+      "example": "listOf(1,2)\n    .sorted()\n    .asReversed()",
+      "recommendation": "Выкл: Избыточный разворот коллекции. Это вариант записи, а не достаточное основание требовать переработки."
+    },
+    "detekt:style.UnusedImport": {
+      "what": "Неиспользуемый импорт · проверка с типами. Сейчас в .5: выкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nimport tasks.success\n\nfun task(f: () -> Unit) = 1\n\nfun main() {\n    task {\n    } success {\n    }\n}",
+      "recommendation": "Выкл в Detekt: неиспользуемые импорты уже проверяет и удаляет ktlint."
+    },
+    "detekt:style.UnusedParameter": {
+      "what": "Неиспользуемый параметр функции. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "fun foo(unused: String) {\n    println()\n}",
+      "recommendation": "Вкл как предупреждение: проверить, не забыли ли использовать параметр, прежде чем удалять его из API."
+    },
+    "detekt:style.UnusedPrivateClass": {
+      "what": "Неиспользуемый приватный класс. · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\nprivate interface Foo\nclass Bar",
+      "recommendation": "Вкл как предупреждение: проверить, остался ли приватный класс востребован после изменений."
+    },
+    "detekt:style.UnusedPrivateFunction": {
+      "what": "Приватная функция без найденных вызовов · проверка с типами. Сейчас в .5: вкл.",
+      "example": "Пример из тестов правила (поведение зависит от настроек):\ninterface UserPlugin {\n    fun plug(application: Application)\n    fun unplug()\n}",
+      "recommendation": "Вкл как предупреждение — показывает забытые после рефакторинга функции."
+    },
+    "detekt:style.UnusedPrivateProperty": {
+      "what": "Неиспользуемое приватное свойство. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "class Foo {\n    private val unused = \"unused\"\n}",
+      "recommendation": "Вкл как предупреждение: проверить, читается ли приватное свойство, прежде чем его удалять."
+    },
+    "detekt:style.UnusedVariable": {
+      "what": "Объявленная, но неиспользуемая переменная · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo() {\n    val unused = \"unused\"\n}",
+      "recommendation": "Потом: проверить пересечение с компилятором и случаи, где вычисление имеет побочный эффект."
+    },
+    "detekt:style.UseAnyOrNoneInsteadOfFind": {
+      "what": "find ради проверки на null можно заменить на any или none. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "listOf(1, 2, 3).find { it == 4 } != null\nlistOf(1, 2, 3).find { it == 4 } == null",
+      "recommendation": "Потом: До любого общего предложения нужен nullable-element guard/exclusion и проверка всех разрешённых find/firstOrNull/lastOrNull cases, включая порядок effects у lastOrNull. Пока только ручное review конкретной non-null pure коллекции. Nullable elements ломают equivalence: listOf<String?>(null).find{true} != null ложно, any{true} истинно. Для lastOrNull меняются порядок/число predicate calls; FQN alone не решает это. Выполнение nullable-find подтвердило: original=false, proposed=true. Finding существует и на этом небезопасном случае, поэтому blanket совет замены неприемлем."
+    },
+    "detekt:style.UseArrayLiteralsInAnnotations": {
+      "what": "arrayOf(...) в аннотации вместо [...]. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@@PositiveCase(arrayOf(\"...\"))",
+      "recommendation": "Выкл: [] вместо arrayOf внутри аннотации короче, но обе формы легальны и не отличаются качеством контракта. Оставить необязательной идиомой без распространения на обычные вызовы."
+    },
+    "detekt:style.UseCheckNotNull": {
+      "what": "check(x != null) можно заменить на checkNotNull. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "check(x != null)",
+      "recommendation": "Выкл: checkNotNull точнее выражает проверку состояния, но check(x != null) уже выполняет проверку. Оставить необязательной идиомой: при замене могут измениться default message и тип результата Unit→T."
+    },
+    "detekt:style.UseCheckOrError": {
+      "what": "throw IllegalStateException вместо check или error. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "if (value == null) throw IllegalStateException(\"value should not be null\")\nif (value < 0) throw IllegalStateException(\"value is $value but should be at least 0\")\nwhen(a) {\n    1 -> doSomething()\n    else -> throw IllegalStateException(\"Unexpected value\")\n}",
+      "recommendation": "Выкл: check/error компактнее ручного IllegalStateException, но не создают отсутствующую в исходнике защиту. Не предлагать общий отчёт лишь ради идиомы; сохранять exception class/cause/message и условия вычисления."
+    },
+    "detekt:style.UseDataClass": {
+      "what": "Класс, который только хранит данные, можно сделать data class. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "class DataClassCandidate(val i: Int) {\n    val i2: Int = 0\n}",
+      "recommendation": "Выкл: Не включать общий автоматический совет; для выбранного класса явно согласовать equality/PII/copy invariants, test hash keys and binary/API clients. data генерирует equals/hashCode/toString/componentN/copy: это смена equality, privacy exposure в toString, hash collections и public API. Не «безопасный стиль» и не ktlint."
+    },
+    "detekt:style.UseEmptyCounterpart": {
+      "what": "emptyList() вместо listOf() и подобные для пустых значений. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "arrayOf()\nlistOf() // or listOfNotNull()\nmapOf()\nsequenceOf()\nsetOf()",
+      "recommendation": "Выкл: emptyList/emptyMap яснее называют пустое значение, но пустая stdlib-фабрика уже корректна. Оставить необязательным соглашением без заявления об ускорении."
+    },
+    "detekt:style.UseIfEmptyOrIfBlank": {
+      "what": "isEmpty/isBlank со значением по умолчанию можно заменить на ifEmpty/ifBlank. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun test(list: List<Int>, s: String) {\n    val a = if (list.isEmpty()) listOf(1) else list\n    val b = if (list.isNotEmpty()) list else listOf(2)\n    val c = if (s.isBlank()) \"foo\" else s\n    val d = if (s.isNotBlank()) s else \"bar\"\n}",
+      "recommendation": "Выкл: ifEmpty/ifBlank компактно выражают default, но исходная условная ветка не является дефектом. Подмена не должна смешивать blank с empty или менять число чтений getter и ленивость fallback."
+    },
+    "detekt:style.UseIfInsteadOfWhen": {
+      "what": "when с двумя ветками лучше записать как if. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "when (x) {\n    null -> true\n    else -> false\n}",
+      "recommendation": "Выкл: Двухветочный when и if — альтернативы чтения, а не ошибочный и правильный алгоритмы. При согласовании предпочтения исключать when с объявлением subject и сохранять его однократное вычисление."
+    },
+    "detekt:style.UseIsNullOrEmpty": {
+      "what": "Проверку на null или пустоту можно заменить на isNullOrEmpty(). · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun foo(x: List<Int>?) {\n    if (x == null || x.isEmpty()) return\n}\nfun bar(x: List<Int>?) {\n    if (x == null || x.count() == 0) return\n}\nfun baz(x: List<Int>?) {\n    if (x == null || x.size == 0) return\n}",
+      "recommendation": "Выкл: isNullOrEmpty компактнее, но x==null || x.isEmpty() уже корректно выражает намерение для стабильного значения. Оставить идиомой, не отчётом об ошибках; qualified property может читаться иначе после ручной замены."
+    },
+    "detekt:style.UseLet": {
+      "what": "if с проверкой на null и return null можно заменить на let. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "if (x != null) { transform(x) } else null\nif (x == null) null else y",
+      "recommendation": "Выкл: ?.let вместо if/else null — необязательная форма записи, а detector проверяет null-ветку, не необходимость nullable-transform. Не навязывать let везде и одновременно требовать его удаления соседним правилом."
+    },
+    "detekt:style.UseOrEmpty": {
+      "what": "?: emptyList() можно заменить на orEmpty(). · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun test(x: List<Int>?, s: String?) {\n    val a = x ?: emptyList()\n    val b = s ?: \"\"\n}",
+      "recommendation": "Выкл: orEmpty упрощает уже существующий пустой fallback, но не предотвращает самостоятельный дефект. Оставить необязательной идиомой, не вводить потерю различия null/empty в других местах домена."
+    },
+    "detekt:style.UseRequire": {
+      "what": "throw IllegalArgumentException вместо require. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "if (value == null) throw IllegalArgumentException(\"value should not be null\")\nif (value < 0) throw IllegalArgumentException(\"value is $value but should be at least 0\")",
+      "recommendation": "Выкл: require ясно называет предусловие аргумента, но ручной throw уже обеспечивает отказ. Это договорённость об идиоме, а не новая защитная проверка; cause, сообщения и эффекты при инверсии условия нельзя терять."
+    },
+    "detekt:style.UseRequireNotNull": {
+      "what": "require(x != null) можно заменить на requireNotNull. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "require(x != null)",
+      "recommendation": "Выкл: requireNotNull точнее именует уже имеющийся require(x != null), но исходная проверка не сломана. Оставить идиомой с ручным сохранением exception message и учётом Unit→T, не путать со state-check."
+    },
+    "detekt:style.UseSumOfInsteadOfFlatMapSize": {
+      "what": "flatMap с size можно заменить на sumOf. · проверка с типами. Сейчас в .5: вкл.",
+      "example": "class Foo(val foo: List<Int>)\nlist.flatMap { it.foo }.size\nlist.flatMap { it.foo }.count()\nlist.flatMap { it.foo }.count { it > 2 }\nlistOf(listOf(1), listOf(2, 3)).flatten().size",
+      "recommendation": "Вкл как предупреждение: для подсчёта размера не всегда нужна промежуточная коллекция."
+    },
+    "detekt:style.UselessCallOnNotNull": {
+      "what": "Лишний вызов вроде orEmpty() на значении, которое не null. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "val testList = listOf(\"string\").orEmpty()\nval testList2 = listOf(\"string\").orEmpty().map { _ }\nval testList3 = listOfNotNull(\"string\")\nval testString = \"\"?.isNullOrBlank()",
+      "recommendation": "Выкл: У достоверно non-null stdlib-значения orEmpty/isNullOrEmpty избыточны, но обычно не создают дефект. Оставить точечной чисткой: Java/platform boundary и defensive code нельзя упрощать лишь по заявленной аннотации типа."
+    },
+    "detekt:style.UtilityClassWithPublicConstructor": {
+      "what": "Класс только с функциями и константами имеет публичный конструктор. · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "class UtilityClassViolation {\n\n    // public constructor here\n    constructor() {\n        // ...\n    }\n\n    companion object {\n        val i = 0\n    }\n}\n\nopen class UtilityClassViolation private constructor() {\n\n    // ...\n}",
+      "recommendation": "Выкл: Utility-контейнеру часто не нужен экземпляр, но class с companion не является ошибкой сам по себе; detector допускает init и secondary constructors с поведением. Оставить design-review, а не требование class→object или автоматическое закрытие публичного конструктора."
+    },
+    "detekt:style.VarCouldBeVal": {
+      "what": "var, который нигде не переприсваивается, можно заменить на val. · проверка с типами. Сейчас в .5: выкл.",
+      "example": "fun example() {\n    var i = 1 // violation: this variable is never re-assigned\n    val j = i + 1\n}",
+      "recommendation": "Выкл: Оставить как необязательный отчёт по чистке после typed-проверки, не делать основанием для общего блокирующего набора."
+    },
+    "detekt:style.WildcardImport": {
+      "what": "Импорт со звёздочкой (import a.b.*). · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "import dev.detekt.*\n\nclass DetektElements {\n    val element1 = DetektElement1()\n    val element2 = DetektElement2()\n}",
+      "recommendation": "Выкл: запрет wildcard-импортов не согласован, и эту политику лучше задавать в одном форматере."
+    },
+    "detekt:Compose.ComposableAnnotationNaming": {
+      "what": "Имена аннотаций с ComposableTargetMarker заканчиваются на Composable · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@ComposableTargetMarker\nannotation class Sample",
+      "recommendation": "Выкл как общий запрет: Имена аннотаций с ComposableTargetMarker заканчиваются на Composable. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.ComposableNaming": {
+      "what": "UI-функции Unit начинаются с большой буквы, функции-значения с маленькой · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun sample() {}",
+      "recommendation": "Выкл как общий запрет: UI-функции Unit начинаются с большой буквы, функции-значения с маленькой. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.ComposableNestingDepth": {
+      "what": "Глубина вложенности composable-вызовов · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → ComposableNestingDepth → active: true",
+      "recommendation": "Потом: сравнить дерево обычной Compose-разметки со случаем, где вложенность действительно мешает читать UI."
+    },
+    "detekt:Compose.ComposableParamOrder": {
+      "what": "Единый порядок обязательных аргументов, modifier и аргументов с default · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(modifier: Modifier = Modifier, title: String) {}",
+      "recommendation": "Вкл как предупреждение: предсказуемый порядок слотов и callback упрощает вызовы новых компонентов; существующий публичный API не менять механически."
+    },
+    "detekt:Compose.CompositionLocalAllowlist": {
+      "what": "Запрет новых CompositionLocal вне разрешённого списка · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val LocalOther = staticCompositionLocalOf { \"x\" }",
+      "recommendation": "Потом: нужен согласованный перечень зависимостей или план миграции UI, иначе запрет помешает поддержке существующих модулей."
+    },
+    "detekt:Compose.CompositionLocalNaming": {
+      "what": "CompositionLocal имеет префикс Local · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "val WrongLocal = staticCompositionLocalOf { \"x\" }",
+      "recommendation": "Выкл как общий запрет: CompositionLocal имеет префикс Local. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.ConditionHoist": {
+      "what": "Условие отображения можно вынести к месту вызова · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → ConditionHoist → active: true",
+      "recommendation": "Выкл как общий запрет: выбор владельца условия или State зависит от контракта конкретного компонента."
+    },
+    "detekt:Compose.ContentEmitterReturningValues": {
+      "what": "Функция рисует UI или возвращает значение, не оба действия · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(): String { Text(\"x\"); return \"x\" }",
+      "recommendation": "Вкл как предупреждение: проверить контракт UI-слота — не совмещает ли он отрисовку и получение результата и не вызывается ли повторно по ошибке."
+    },
+    "detekt:Compose.ContentSlotReused": {
+      "what": "Один content-slot не вызывается в разных ветках без сохранения состояния · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(content: @Composable () -> Unit) { if (flag) content() else content() }",
+      "recommendation": "Вкл как предупреждение: проверить контракт UI-слота — не совмещает ли он отрисовку и получение результата и не вызывается ли повторно по ошибке."
+    },
+    "detekt:Compose.ContentTrailingLambda": {
+      "what": "Главный composable content является последним параметром · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(content: @Composable () -> Unit, text: String) {}",
+      "recommendation": "Вкл как предупреждение: предсказуемый порядок слотов и callback упрощает вызовы новых компонентов; существующий публичный API не менять механически."
+    },
+    "detekt:Compose.DefaultsVisibility": {
+      "what": "Видимость объекта ComponentDefaults соответствует видимости компонента · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "internal object SampleDefaults\n@Composable\nfun Sample(value: String = SampleDefaults.value) {}",
+      "recommendation": "Потом: сравнить публичный библиотечный компонент и локальную реализацию экрана — их контракты различаются."
+    },
+    "detekt:Compose.InvalidReadOnlyComposable": {
+      "what": "Недопустимое использование @ReadOnlyComposable · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: Compose → InvalidReadOnlyComposable → active: true",
+      "recommendation": "Вкл: неверное обещание ReadOnlyComposable скрывает реальные требования тела компонента."
+    },
+    "detekt:Compose.LambdaParameterEventTrailing": {
+      "what": "Обязательный event-callback не занимает позицию trailing lambda UI API · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(modifier: Modifier = Modifier, onClick: () -> Unit) { Text(\"x\") }",
+      "recommendation": "Вкл как предупреждение: предсказуемый порядок слотов и callback упрощает вызовы новых компонентов; существующий публичный API не менять механически."
+    },
+    "detekt:Compose.LambdaParameterInRestartableEffect": {
+      "what": "Callback в LaunchedEffect/DisposableEffect учтён ключом или актуальной ссылкой · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(onClick: () -> Unit) { LaunchedEffect(Unit) { onClick() } }",
+      "recommendation": "Вкл: эффект может продолжить работу со старым callback или значением. Сначала определить, нужен ли перезапуск или чтение актуального значения."
+    },
+    "detekt:Compose.Material2": {
+      "what": "Запрет импортов Material2 с исключениями · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → Material2 → active: true",
+      "recommendation": "Потом: нужен согласованный перечень зависимостей или план миграции UI, иначе запрет помешает поддержке существующих модулей."
+    },
+    "detekt:Compose.MissingNonRestartableComposable": {
+      "what": "Кандидат для @NonRestartableComposable · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → MissingNonRestartableComposable → active: true",
+      "recommendation": "Потом: проверить версии Compose и измерить реальную стоимость рекомпозиции до изменения API ради оптимизации."
+    },
+    "detekt:Compose.MissingReadOnlyComposable": {
+      "what": "Кандидат для @ReadOnlyComposable · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → MissingReadOnlyComposable → active: true",
+      "recommendation": "Потом: проверить версии Compose и измерить реальную стоимость рекомпозиции до изменения API ради оптимизации."
+    },
+    "detekt:Compose.ModifierClickableOrder": {
+      "what": "Порядок clickable и операций с shape/clip соответствует области нажатия · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample() { Box(Modifier.clickable {}.clip(shape)) }",
+      "recommendation": "Вкл: порядок и место применения modifier влияют на область нажатия, отступы и доступность; проверить поведение всех ветвей UI."
+    },
+    "detekt:Compose.ModifierComposed": {
+      "what": "Предупреждение об extension Modifier на composed · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "fun Modifier.sample(): Modifier = composed { this }",
+      "recommendation": "Потом: проверить версии Compose и измерить реальную стоимость рекомпозиции до изменения API ради оптимизации."
+    },
+    "detekt:Compose.ModifierMissing": {
+      "what": "Публичный UI-компонент предоставляет modifier · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample() { Text(\"x\") }",
+      "recommendation": "Вкл как предупреждение: собирать случаи, где нужен внешний modifier, прежде чем вводить исключения."
+    },
+    "detekt:Compose.ModifierNaming": {
+      "what": "Единственный modifier называется modifier, дополнительные оканчиваются Modifier · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample(other: Modifier = Modifier) {}",
+      "recommendation": "Выкл как общий запрет: Единственный modifier называется modifier, дополнительные оканчиваются Modifier. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.ModifierNotUsedAtRoot": {
+      "what": "Переданный modifier не уходит слишком глубоко вместо корневого layout · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(modifier: Modifier = Modifier) { Column { Text(\"x\", modifier = modifier) } }",
+      "recommendation": "Вкл: порядок и место применения modifier влияют на область нажатия, отступы и доступность; проверить поведение всех ветвей UI."
+    },
+    "detekt:Compose.ModifierReused": {
+      "what": "Входной modifier не применяется повторно к нескольким узлам · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(modifier: Modifier = Modifier) { Column(modifier = modifier) { Text(\"x\", modifier = modifier) } }",
+      "recommendation": "Вкл: порядок и место применения modifier влияют на область нажатия, отступы и доступность; проверить поведение всех ветвей UI."
+    },
+    "detekt:Compose.ModifierShouldBeForwardedToEveryBranch": {
+      "what": "Передача Modifier во все ветви, рисующие компонент · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: Compose → ModifierShouldBeForwardedToEveryBranch → active: true",
+      "recommendation": "Вкл: порядок и место применения modifier влияют на область нажатия, отступы и доступность; проверить поведение всех ветвей UI."
+    },
+    "detekt:Compose.ModifierWithoutDefault": {
+      "what": "Входной modifier имеет default=Modifier · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(modifier: Modifier) {}",
+      "recommendation": "Вкл как предупреждение — помогает проверить удобство API компонента."
+    },
+    "detekt:Compose.MultipleEmitters": {
+      "what": "Компонент имеет один основной источник UI на верхнем уровне · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample() { Text(\"a\"); Text(\"b\") }",
+      "recommendation": "Потом: сравнить публичный библиотечный компонент и локальную реализацию экрана — их контракты различаются."
+    },
+    "detekt:Compose.MutableParams": {
+      "what": "Параметры UI не используют известные mutable collection/types · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample(items: MutableList<String>) {}",
+      "recommendation": "Выкл: в широкий список попадает и наблюдаемый MutableStateFlow; это не обязательно ошибка обновления UI."
+    },
+    "detekt:Compose.MutableStateAutoboxing": {
+      "what": "Для чисел предлагаются primitive state helpers · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "var count by mutableStateOf(0)",
+      "recommendation": "Потом: проверить версии Compose и дубли с Android Lint."
+    },
+    "detekt:Compose.MutableStateParam": {
+      "what": "Вместо совместного владения MutableState UI получает данные и события · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(value: MutableState<String>) {}",
+      "recommendation": "Вкл как предупреждение: проверить, должен ли компонент менять состояние вызывающего кода."
+    },
+    "detekt:Compose.ParameterNaming": {
+      "what": "Event-callback имеет форму onClick, а не onClicked · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample(onClicked: () -> Unit) {}",
+      "recommendation": "Выкл как общий запрет: Event-callback имеет форму onClick, а не onClicked. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.PreviewAnnotationNaming": {
+      "what": "Аннотации multipreview начинаются с Preview · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Preview\nannotation class Sample",
+      "recommendation": "Выкл как общий запрет: Аннотации multipreview начинаются с Preview. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.PreviewNaming": {
+      "what": "Имя Preview соответствует suffix/prefix/anywhere · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Preview\n@Composable\nprivate fun Sample() {}",
+      "recommendation": "Выкл как общий запрет: Имя Preview соответствует suffix/prefix/anywhere. Ради соглашения об имени не стоит переименовывать уже используемый API."
+    },
+    "detekt:Compose.PreviewPublic": {
+      "what": "Preview-функция не публичная · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Preview\n@Composable\nfun Sample() {}",
+      "recommendation": "Вкл как предупреждение: функция предпросмотра обычно не должна становиться частью публичного API."
+    },
+    "detekt:Compose.RememberContentMissing": {
+      "what": "movableContentOf запоминается при создании в composable · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample() { val content = movableContentOf { Text(\"x\") } }",
+      "recommendation": "Вкл: проверить, не создаётся ли объект заново при каждой рекомпозиции и действительно ли сохраняется нужное значение."
+    },
+    "detekt:Compose.RememberMissing": {
+      "what": "mutableStateOf/derivedStateOf и primitive state builders запоминаются в composable · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample() { val state = mutableStateOf(\"x\") }",
+      "recommendation": "Вкл: проверить, не создаётся ли объект заново при каждой рекомпозиции и действительно ли сохраняется нужное значение."
+    },
+    "detekt:Compose.StaleRememberUpdatedStateInRemember": {
+      "what": "Запоминание устаревшего значения, полученного через rememberUpdatedState · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: Compose → StaleRememberUpdatedStateInRemember → active: true",
+      "recommendation": "Вкл: эффект может продолжить работу со старым callback или значением. Сначала определить, нужен ли перезапуск или чтение актуального значения."
+    },
+    "detekt:Compose.StateParam": {
+      "what": "Передача State вместо значения компоненту · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → StateParam → active: true",
+      "recommendation": "Выкл как общий запрет: выбор владельца условия или State зависит от контракта конкретного компонента."
+    },
+    "detekt:Compose.UnnecessaryComposable": {
+      "what": "Аннотация @Composable не требуется · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → UnnecessaryComposable → active: true",
+      "recommendation": "Потом: проверить override и публичный контракт; отсутствие Compose-вызовов в одном теле не всегда даёт право поменять сигнатуру."
+    },
+    "detekt:Compose.UnnecessaryLaunchedEffect": {
+      "what": "Проверка, нужен ли LaunchedEffect для этой операции · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "Пример настройки: Compose → UnnecessaryLaunchedEffect → active: true",
+      "recommendation": "Потом: проверить случай, где ключ эффекта и отмена действительно нужны."
+    },
+    "detekt:Compose.UnstableCollections": {
+      "what": "List/Set/Map в параметрах предлагается заменить immutable API · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample(items: List<String>) {}",
+      "recommendation": "Потом: проверить версии Compose и измерить реальную стоимость рекомпозиции до изменения API ради оптимизации."
+    },
+    "detekt:Compose.VarsWithoutStateBacking": {
+      "what": "Изменяемая переменная без состояния, наблюдаемого Compose · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "Пример настройки: Compose → VarsWithoutStateBacking → active: true",
+      "recommendation": "Вкл как предупреждение: изменение обычной переменной не запускает рекомпозицию. Временные локальные вычисления могут быть корректны."
+    },
+    "detekt:Compose.ViewModelForwarding": {
+      "what": "ViewModel не передаётся через цепочку UI composables · быстрая проверка. Сейчас в .5: вкл.",
+      "example": "@Composable\nfun Sample(vm: SampleVM) { Content(vm) }",
+      "recommendation": "Вкл как предупреждение: дочернему компоненту могут быть нужны только данные и действие, а не целая ViewModel."
+    },
+    "detekt:Compose.ViewModelInjection": {
+      "what": "Получение VM явно задаётся default-параметром composable · быстрая проверка. Сейчас в .5: выкл.",
+      "example": "@Composable\nfun Sample() { val vm = koinViewModel<SampleVM>() }",
+      "recommendation": "Выкл: перенос получения ViewModel в параметр сам по себе не исправляет владельца и время жизни."
+    },
+    "ktlint:nur:ballot-layout-overrides": {
+      "what": "Расположение аннотации у элемента enum · форматирование. Сейчас в .5: вкл.",
+      "example": "enum class Size { @Label SMALL }",
+      "recommendation": "Вкл: Расположение аннотации у элемента enum. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:nur:call-arguments": {
+      "what": "Перенос вызова от трёх аргументов · форматирование. Сейчас в .5: вкл.",
+      "example": "load(user, date, page)",
+      "recommendation": "Вкл: у вызова с несколькими аргументами проще сопоставлять значения и читать diff."
+    },
+    "ktlint:nur:call-site-comma": {
+      "what": "Завершающая запятая в списке аргументов вызова · форматирование. Сейчас в .5: вкл.",
+      "example": "load(user,)",
+      "recommendation": "Вкл: Завершающая запятая в списке аргументов вызова. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:nur:class-layout": {
+      "what": "Перенос параметров конструктора и списка базовых типов · форматирование. Сейчас в .5: вкл.",
+      "example": "data class Point(val x: Int, val y: Int)",
+      "recommendation": "Вкл: единый перенос параметров облегчает сравнение изменений конструкторов."
+    },
+    "ktlint:nur:compact-call": {
+      "what": "Сборка короткого многострочного вызова в одну строку · форматирование. Сейчас в .5: выкл.",
+      "example": "load( user )",
+      "recommendation": "Выкл: не сворачивать намеренно разложенный вызов только потому, что он помещается в одну строку."
+    },
+    "ktlint:nur:compact-condition": {
+      "what": "Компактная запись короткого условия · форматирование. Сейчас в .5: вкл.",
+      "example": "if (ready && visible) show()",
+      "recommendation": "Вкл: Компактная запись короткого условия. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:nur:compact-intent": {
+      "what": "Блочное оформление intent · форматирование. Сейчас в .5: вкл.",
+      "example": "intent { reduce { state } }",
+      "recommendation": "Вкл: единая блочная форма intent делает границы обработки события заметными."
+    },
+    "ktlint:nur:declaration-site-comma": {
+      "what": "Завершающая запятая в объявлении · форматирование. Сейчас в .5: вкл.",
+      "example": "fun load(user: User,) {}",
+      "recommendation": "Вкл: Завершающая запятая в объявлении. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:nur:modifier-chain": {
+      "what": "Перенос звеньев цепочки Modifier · форматирование. Сейчас в .5: вкл.",
+      "example": "Modifier.fillMaxWidth().padding(8.dp)",
+      "recommendation": "Вкл: порядок элементов Modifier легче проверить, когда длинная цепочка разложена по строкам."
+    },
+    "ktlint:nur:nested-lambda-wrapping": {
+      "what": "Переносы вокруг вложенной лямбды · форматирование. Сейчас в .5: вкл.",
+      "example": "items.map { entry -> entry.tags.filter { it.visible } }",
+      "recommendation": "Вкл: Переносы вокруг вложенной лямбды. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:nur:type-colon-spacing": {
+      "what": "Пробелы у двоеточия в типе и наследовании · форматирование. Сейчас в .5: вкл.",
+      "example": "class Screen : BaseScreen()",
+      "recommendation": "Вкл: один формат двоеточий в типах и наследовании, без конкурирующего исправления стандартным правилом."
+    },
+    "ktlint:nur:when-branch-spacing": {
+      "what": "Пустая строка между ветками when · форматирование. Сейчас в .5: вкл.",
+      "example": "when (x) { 1 -> show(); else -> hide() }",
+      "recommendation": "Вкл: Пустая строка между ветками when. Оформление в этом случае должен задавать один командный форматер."
+    },
+    "ktlint:standard:annotation": {
+      "what": "Расположение аннотаций относительно объявления · форматирование. Сейчас в .5: выкл.",
+      "example": "// An annotation with parameter(s) is not allowed on same line as annotated construct\n@Suppress(\"Unused\") class FooBar {\n    @Suppress(\"Unused\") var foo: String\n    @Suppress(\"Unused\") fun bar() {}\n}\n// Multiple annotation on same line as annotated construct are not allowed\n@Foo @Bar class FooBar {\n    @Foo @Bar var foo: String\n    @Foo @Bar fun bar() {}\n}",
+      "recommendation": "Выкл: Расположение аннотаций относительно объявления. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:annotation-spacing": {
+      "what": "Пробелы между аннотациями и рядом с ними · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_annotation-spacing = enabled",
+      "recommendation": "Вкл: Пробелы между аннотациями и рядом с ними. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:argument-list-wrapping": {
+      "what": "Переносы аргументов вызова · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo =\n    foo(\n        a,\n        b, c,\n    )",
+      "recommendation": "Вкл: Переносы аргументов вызова. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:backing-property-naming": {
+      "what": "Имена приватных backing properties · форматирование. Сейчас в .5: выкл.",
+      "example": "class Bar {\n    // Incomplete backing property as public property 'elementList1' is missing\n    private val _elementList1 = mutableListOf<Element>()\n\n    // Invalid backing property as '_elementList2' is not a private property\n    val _elementList2 = mutableListOf<Element>()\n    val elementList2: List<Element>\n        get() = _elementList2\n}",
+      "recommendation": "Выкл: Имена приватных backing properties. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:binary-expression-wrapping": {
+      "what": "Переносы бинарных выражений · форматирование. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    // Assume that the last allowed character is\n    // at the X character on the right                       X\n    if ((leftHandSideExpression && rightHandSideExpression) ||\n        (leftHandSideLongExpression && rightHandSideExpression)\n    ) {\n        // do something\n    }\n}",
+      "recommendation": "Вкл: Переносы бинарных выражений. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:blank-line-before-declaration": {
+      "what": "Пустая строка перед некоторыми объявлениями · форматирование. Сейчас в .5: выкл.",
+      "example": "const val FOO_1 = \"foo1\"\n\nclass FooBar {\n    val foo2 = \"foo2\"\n    val foo3 = \"foo3\"\n    fun bar1() {\n        val foo4 = \"foo4\"\n        val foo5 = \"foo5\"\n    }\n    fun bar2() = \"bar\"\n    val foo6 = \"foo3\"\n    val foo7 = \"foo4\"\n    enum class Foo\n}",
+      "recommendation": "Выкл для общего форматера: Пустая строка перед некоторыми объявлениями. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:blank-line-between-when-conditions": {
+      "what": "Пустые строки между ветвями when · форматирование. Сейчас в .5: выкл.",
+      "example": "// ij_kotlin_line_break_after_multiline_when_entry = true | false (no blank lines in simple when-statement)\nval foo1 =\n    when (bar) {\n        BAR1 -> \"bar1\"\n\n        BAR2 -> \"bar2\"\n\n        else -> null\n    }\n\n// ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1)\nval foo2 =\n    when (bar) {\n        BAR1 -> \"bar1\"\n        BAR2 -> {\n            \"bar2\"\n        }\n\n        else -> null\n    }\n\n// ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1, and BAR2)\nval foo3 =\n    when (bar) {\n        BAR1 -> \"bar1\"\n        // BAR2 comment\n        BAR2 -> \"bar2\"\n        else -> null\n    }\n\n// ij_kotlin_line_break_after_multiline_when_entry = false (unexpected newline after BAR2)\nval foo4 =\n    when (bar) {\n…",
+      "recommendation": "Выкл: Пустые строки между ветвями when. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:block-comment-initial-star-alignment": {
+      "what": "Выравнивание звёздочек блочного комментария · форматирование. Сейчас в .5: вкл.",
+      "example": "/*\n      * This comment is not formatted well.\n    */",
+      "recommendation": "Вкл: Выравнивание звёздочек блочного комментария. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:chain-method-continuation": {
+      "what": "Продолжение цепочки вызовов и порог переноса · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo1 =\n    listOf(1, 2, 3).\n        filter { it > 2 }!!.\n        takeIf { it > 2 }.\n        map {\n            it * it\n        }?.\n        map {\n            it * it\n        }\nval foo2 =\n    listOf(1, 2, 3)\n        .filter {\n            it > 2\n        }\n        .map {\n            2 * it\n        }\n        ?.map {\n            2 * it\n        }\nval foo3 = \n    foo()\n    .bar().map {\n        it.foobar()\n    }\nval foo4 =\n    \"\"\"\n    Some text\n    \"\"\".trimIndent().foo()\n        .bar()",
+      "recommendation": "Выкл: Продолжение цепочки вызовов и порог переноса. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:chain-wrapping": {
+      "what": "Расположение операторов продолжения цепочки · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_chain-wrapping = enabled",
+      "recommendation": "Вкл: Расположение операторов продолжения цепочки. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:class-naming": {
+      "what": "Имена классов · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_class-naming = enabled",
+      "recommendation": "Выкл: Имена классов. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:class-signature": {
+      "what": "Переносы объявления класса и конструктора · форматирование. Сейчас в .5: выкл.",
+      "example": "// Assume that max_line_length is not exceeded when written as single line\nclass Foo0()\n\nclass Foo1(a: Any)\n\nclass Foo2(a: Any, b: Any)\n\nclass Foo3(@Foo a: Any, b: Any, c: Any)\n\nclass Foo4(a: Any, b: Any, c: Any) : FooBar(a, c)\n\nclass Foo5 : FooBar(\n    \"bar1\",\n    \"bar2\",\n) {\n    // body\n}\n\nclass Foo6(\n    val bar1: Bar,\n    val bar2: Bar,\n) : FooBar(\n    bar1,\n    bar2,\n) {\n    // body\n}\n\nclass Foo7(\n    val bar1: Bar,\n    val bar2: Bar,\n) : FooBar(\n    bar1,\n    bar2,\n),\n    BarFoo1,\n    BarFoo2 {\n    // body\n}\n\nclass Foo8\nconstructor(\n    val bar1: Bar,\n    val bar2: Bar,\n) : FooBar(bar1, bar2),\n    BarFoo1,\n    BarFoo2 {\n    // body\n}",
+      "recommendation": "Выкл: Переносы объявления класса и конструктора. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:colon-spacing": {
+      "what": "Пробелы около двоеточия · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_colon-spacing = enabled",
+      "recommendation": "Выкл: Пробелы около двоеточия. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:comma-spacing": {
+      "what": "Пробелы около запятой · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_comma-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около запятой. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:comment-spacing": {
+      "what": "Пробелы у комментариев · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_comment-spacing = enabled",
+      "recommendation": "Вкл: Пробелы у комментариев. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:comment-wrapping": {
+      "what": "Расположение комментариев на строках · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_comment-wrapping = enabled",
+      "recommendation": "Вкл: Расположение комментариев на строках. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:condition-wrapping": {
+      "what": "Пустая устаревшая реализация; замена expression-operand-wrapping · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_condition-wrapping = enabled",
+      "recommendation": "Выкл: в ktlint 1.8 это устаревшая пустая реализация; включение не добавляет проверки."
+    },
+    "ktlint:standard:context-receiver-list-wrapping": {
+      "what": "Переносы списка context receivers · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_context-receiver-list-wrapping = enabled",
+      "recommendation": "Вкл: Переносы списка context receivers. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:context-receiver-wrapping": {
+      "what": "Переносы context receivers · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_context-receiver-wrapping = enabled",
+      "recommendation": "Вкл: Переносы context receivers. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:curly-spacing": {
+      "what": "Пробелы около фигурных скобок · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_curly-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около фигурных скобок. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:discouraged-comment-location": {
+      "what": "Пустая устаревшая реализация; проверки перенесены в другие правила · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_discouraged-comment-location = enabled",
+      "recommendation": "Выкл: в ktlint 1.8 это устаревшая пустая реализация; включение не добавляет проверки."
+    },
+    "ktlint:standard:dot-spacing": {
+      "what": "Пробелы около точки · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_dot-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около точки. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:double-colon-spacing": {
+      "what": "Пробелы около двойного двоеточия · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_double-colon-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около двойного двоеточия. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:enum-entry-name-case": {
+      "what": "Регистр имён элементов enum · форматирование. Сейчас в .5: выкл.",
+      "example": "enum class Bar {\n    foo,\n    bAr,\n    Foo_Bar,\n}",
+      "recommendation": "Выкл: Регистр имён элементов enum. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:enum-wrapping": {
+      "what": "Переносы элементов enum · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_enum-wrapping = enabled",
+      "recommendation": "Выкл: Переносы элементов enum. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:expression-operand-wrapping": {
+      "what": "Переносы операндов выражений · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo =\n  multiLineOperand(\n      \"bar\"\n  ) || baz\nif (bar1 || bar2 ||\n    baz1 || (baz2 && baz3)\n) {\n   // do something\n}",
+      "recommendation": "Выкл для общего форматера: Переносы операндов выражений. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:filename": {
+      "what": "Имя файла с учётом его объявлений · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_filename = enabled",
+      "recommendation": "Выкл: Имя файла с учётом его объявлений. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:final-newline": {
+      "what": "Перевод строки в конце файла · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_final-newline = enabled",
+      "recommendation": "Вкл: Перевод строки в конце файла. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:fun-keyword-spacing": {
+      "what": "Пробел после fun · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_fun-keyword-spacing = enabled",
+      "recommendation": "Вкл: Пробел после fun. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-expression-body": {
+      "what": "Замена подходящего тела функции на expression body · форматирование. Сейчас в .5: выкл.",
+      "example": "fun foo1() {\n    return \"foo\"\n}\n\nfun foo2(): String {\n    return \"foo\"\n}\n\nfun foo3() {\n    throw IllegalArgumentException(\"some message\")\n}\n\nfun foo4(): Foo {\n    throw IllegalArgumentException(\"some message\")\n}",
+      "recommendation": "Выкл для общего форматера: Замена подходящего тела функции на expression body. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:function-literal": {
+      "what": "Оформление function literals и лямбд · форматирование. Сейчас в .5: вкл.",
+      "example": "val foobar3 =\n    {\n        foo: Foo ->\n        foo.repeat(2)\n    }\nval foobar6 =\n    { foo: Foo,\n      bar: Bar ->\n        foo + bar\n    }\n// Assume that the last allowed character is\n// at the X character on the right           X\nval foobar7 =\n    barrrrrrrrrrrrrr { fooooooooooooooo: Foo ->\n        foo.repeat(2)\n    }",
+      "recommendation": "Вкл: Оформление function literals и лямбд. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-naming": {
+      "what": "Имена функций · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_function-naming = enabled",
+      "recommendation": "Выкл: Имена функций. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:function-return-type-spacing": {
+      "what": "Пробелы у типа результата функции · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_function-return-type-spacing = enabled",
+      "recommendation": "Вкл: Пробелы у типа результата функции. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-signature": {
+      "what": "Переносы сигнатуры и expression body · форматирование. Сейчас в .5: вкл.",
+      "example": "// Assume that the last allowed character is\n// at the X character on the right           X\nfun foooooooo(a: Any, b: Any, c: Any): String {\n    // body\n}\n\n// Assume that the last allowed character is\n// at the X character on the right           X\nfun bar(\n    a: Any,\n    b: Any,\n    c: Any\n): String {\n    // body\n}\n\n// When wrapping of body is set to 'default'.\n// Assume that the last allowed character is\n// at the X character on the right           X\nfun f(a: Any, b: Any): String =\n    \"some-result\"\n        .uppercase()\n\n// When wrapping of body is set to 'multiline'\n// or 'always'.\n// Assume that the last allowed character is\n// at the X character on the right           X\nfun f(a: Any, b: Any): String = \"some-result\"\n    .uppercase()",
+      "recommendation": "Вкл: Переносы сигнатуры и expression body. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-start-of-body-spacing": {
+      "what": "Пробел перед телом функции · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_function-start-of-body-spacing = enabled",
+      "recommendation": "Вкл: Пробел перед телом функции. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-type-modifier-spacing": {
+      "what": "Пробелы у модификаторов функционального типа · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo: suspend() -> Unit = {}\n\nsuspend fun bar(baz: suspend   () -> Unit) = baz()",
+      "recommendation": "Вкл: Пробелы у модификаторов функционального типа. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:function-type-reference-spacing": {
+      "what": "Пробелы внутри функционального типа · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_function-type-reference-spacing = enabled",
+      "recommendation": "Вкл: Пробелы внутри функционального типа. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:if-else-bracing": {
+      "what": "Единообразные скобки ветвей if при наличии блочной ветви · форматирование. Сейчас в .5: выкл.",
+      "example": "fun foo(value: Int) {\n    if (value > 0)\n        doSomething()\n    else if (value < 0) {\n        doSomethingElse()\n    } else\n        doSomethingElse2()\n}",
+      "recommendation": "Выкл для общего форматера: Единообразные скобки ветвей if при наличии блочной ветви. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:if-else-wrapping": {
+      "what": "Переносы ветвей if/else · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_if-else-wrapping = enabled",
+      "recommendation": "Выкл для общего форматера: Переносы ветвей if/else. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:import-ordering": {
+      "what": "Порядок и группы импортов · форматирование. Сейчас в .5: вкл.",
+      "example": "import com.bar.Bar\nimport java.util.concurrent.ConcurrentHashMap\nimport org.foo.bar.FooBar\nimport com.foo.Foo",
+      "recommendation": "Вкл: Порядок и группы импортов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:indent": {
+      "what": "Отступы · форматирование. Сейчас в .5: вкл.",
+      "example": "fun main() {\n    foobar(\n          a,\n          b,\n          c,\n          )\n}",
+      "recommendation": "Вкл: Отступы. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:kdoc": {
+      "what": "Оформление документационных комментариев KDoc · форматирование. Сейчас в .5: вкл.",
+      "example": "/**\n * Some dangling Kdoc (e.g. not followed by a declaration)\n */\n\nval foo /** Some KDoc */ = \"foo\"\n\nclass Foo(\n    /** some dangling KDoc inside a parameter list */\n)",
+      "recommendation": "Вкл: Оформление документационных комментариев KDoc. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:kdoc-wrapping": {
+      "what": "Расположение KDoc относительно объявления · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_kdoc-wrapping = enabled",
+      "recommendation": "Вкл: Расположение KDoc относительно объявления. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:keyword-spacing": {
+      "what": "Пробелы около ключевых слов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_keyword-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около ключевых слов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:max-line-length": {
+      "what": "Проверка максимальной длины строки · форматирование. Сейчас в .5: вкл.",
+      "example": "// Assume that the last allowed character is\n// at the X character on the right           X\nval fooooooooooooooo = \"fooooooooooooooooooooo\"\nval foo = \"foo\" + \"ooooooooooooooooooooooooooo\"\nval foooooooooooooo = \"foooooooooooooooooooo\" // some comment",
+      "recommendation": "Вкл: Проверка максимальной длины строки. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:mixed-condition-operators": {
+      "what": "Группировка смешанных логических операторов · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo = bar1 &&\n    bar2 ||\n    bar3\nval foo = bar1 && (bar2 || bar3 && bar4) && bar5",
+      "recommendation": "Выкл для общего форматера: Группировка смешанных логических операторов. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:modifier-list-spacing": {
+      "what": "Пробелы в списке модификаторов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_modifier-list-spacing = enabled",
+      "recommendation": "Вкл: Пробелы в списке модификаторов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:modifier-order": {
+      "what": "Порядок модификаторов · форматирование. Сейчас в .5: вкл.",
+      "example": "abstract class A {\n    open protected val v = \"\"\n\n    open suspend internal fun f(v: Any): Any = \"\"\n\n    lateinit protected var lv: String\n}",
+      "recommendation": "Вкл: Порядок модификаторов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:multiline-expression-wrapping": {
+      "what": "Переносы многострочных выражений · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_multiline-expression-wrapping = enabled",
+      "recommendation": "Выкл для общего форматера: Переносы многострочных выражений. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:multiline-if-else": {
+      "what": "Скобки для многострочных if/else · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo =\n    if (true)\n        return 0\n    else\n        return 1",
+      "recommendation": "Выкл для общего форматера: Скобки для многострочных if/else. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:multiline-loop": {
+      "what": "Скобки для многострочных циклов · форматирование. Сейчас в .5: вкл.",
+      "example": "for (i in 1..10)\n    println(i)",
+      "recommendation": "Вкл: Скобки для многострочных циклов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-blank-line-before-rbrace": {
+      "what": "Отсутствие пустой строки перед закрывающей скобкой блока · форматирование. Сейчас в .5: вкл.",
+      "example": "fun main() {\n    fun a() {\n\n    }\n    fun b()\n\n}",
+      "recommendation": "Вкл: Отсутствие пустой строки перед закрывающей скобкой блока. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-blank-line-in-list": {
+      "what": "Отсутствие пустых строк в списках параметров/аргументов · форматирование. Сейчас в .5: выкл.",
+      "example": "class FooBar :\n\n    Foo,\n\n    Bar\n\n{\n    // body\n}",
+      "recommendation": "Выкл для общего форматера: Отсутствие пустых строк в списках параметров/аргументов. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-blank-lines-in-chained-method-calls": {
+      "what": "Отсутствие пустых строк внутри цепочки · форматирование. Сейчас в .5: вкл.",
+      "example": "fun foo(inputText: String) {\n    inputText\n\n        .lowercase(Locale.getDefault())\n}",
+      "recommendation": "Вкл: Отсутствие пустых строк внутри цепочки. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-consecutive-blank-lines": {
+      "what": "Отсутствие нескольких пустых строк подряд · форматирование. Сейчас в .5: вкл.",
+      "example": "package com.test\n\n\nimport com.test.util\n\n\nval a = \"a\"\n\n\nfun b() {\n}\n\n\nfun c()",
+      "recommendation": "Вкл: Отсутствие нескольких пустых строк подряд. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-consecutive-comments": {
+      "what": "Расположение соседних комментариев · форматирование. Сейчас в .5: выкл.",
+      "example": "/*\n * Block comments can not be consecutive ...\n */\n/*\n * ... even not when separated by a new line.\n */\nval bar = \"bar\" \n\n/**\n  * A KDoc can not be followed by a block comment or an EOL comment or another KDOC\n  */\n\n// ... even not when separated by a new line.",
+      "recommendation": "Выкл для общего форматера: Расположение соседних комментариев. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-empty-class-body": {
+      "what": "Удаление пустого тела класса · форматирование. Сейчас в .5: выкл.",
+      "example": "class C {}\n\ndata class DC(val v: Any) { }\n\ninterface I {\n}\n\nobject O{}",
+      "recommendation": "Выкл для общего форматера: Удаление пустого тела класса. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-empty-file": {
+      "what": "Проверка пустых файлов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_no-empty-file = enabled",
+      "recommendation": "Вкл: Проверка пустых файлов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-empty-first-line-in-class-body": {
+      "what": "Отсутствие первой пустой строки в теле класса · форматирование. Сейчас в .5: выкл.",
+      "example": "class Foo {\n\n    val foo = \"foo\"\n}",
+      "recommendation": "Выкл для общего форматера: Отсутствие первой пустой строки в теле класса. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-empty-first-line-in-method-block": {
+      "what": "Отсутствие первой пустой строки в блоке функции · форматирование. Сейчас в .5: вкл.",
+      "example": "fun bar() {\n\n   val a = 2\n}",
+      "recommendation": "Вкл: Отсутствие первой пустой строки в блоке функции. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-line-break-after-else": {
+      "what": "Расположение else и следующей конструкции · форматирование. Сейчас в .5: вкл.",
+      "example": "fun funA() {\n    if (conditionA()) {\n        doSomething()\n    } else\n    if (conditionB()) {\n        doAnotherThing()\n    }\n}",
+      "recommendation": "Вкл: Расположение else и следующей конструкции. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-line-break-before-assignment": {
+      "what": "Отсутствие переноса перед оператором присваивания · форматирование. Сейчас в .5: вкл.",
+      "example": "val valA\n    = \"\"",
+      "recommendation": "Вкл: Отсутствие переноса перед оператором присваивания. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-multi-spaces": {
+      "what": "Лишние пробелы · форматирование. Сейчас в .5: вкл.",
+      "example": "fun  main()  {\n    x(1,  3)\n}",
+      "recommendation": "Вкл: Лишние пробелы. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-semi": {
+      "what": "Ненужные точки с запятой · форматирование. Сейчас в .5: вкл.",
+      "example": "fun foo() {\n    ;\n    bar()\n    ;\n\n    bar()\n\n    ;\n}",
+      "recommendation": "Вкл: Ненужные точки с запятой. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-single-line-block-comment": {
+      "what": "Оформление однострочных блочных комментариев · форматирование. Сейчас в .5: выкл.",
+      "example": "/* Some comment */\nval foo = \"foo\" /* Some comment */",
+      "recommendation": "Выкл для общего форматера: Оформление однострочных блочных комментариев. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-trailing-spaces": {
+      "what": "Пробелы в конце строки · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_no-trailing-spaces = enabled",
+      "recommendation": "Вкл: Пробелы в конце строки. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:no-unit-return": {
+      "what": "Ненужный явный тип результата Unit · форматирование. Сейчас в .5: выкл.",
+      "example": "fun fn(): Unit {}",
+      "recommendation": "Выкл для общего форматера: Ненужный явный тип результата Unit. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:no-unused-imports": {
+      "what": "Удаление предположительно неиспользуемых импортов; deprecated, opt-in · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_no-unused-imports = enabled",
+      "recommendation": "Вкл: форматер должен удалять неиспользуемые импорты; проверка без исправления только указывает на них."
+    },
+    "ktlint:standard:no-wildcard-imports": {
+      "what": "Запрет импортов со звёздочкой с настроенными исключениями · форматирование. Сейчас в .5: выкл.",
+      "example": "import foobar.*",
+      "recommendation": "Выкл: это запрет формы импорта, а не удаление неиспользуемого символа; отдельного требования запрещать звёздочки нет."
+    },
+    "ktlint:standard:nullable-type-spacing": {
+      "what": "Пробелы у nullable-типа · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_nullable-type-spacing = enabled",
+      "recommendation": "Вкл: Пробелы у nullable-типа. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:op-spacing": {
+      "what": "Пробелы около операторов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_op-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около операторов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:package-name": {
+      "what": "Имя пакета · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_package-name = enabled",
+      "recommendation": "Выкл: Имя пакета. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:parameter-list-spacing": {
+      "what": "Пробелы в списке параметров · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_parameter-list-spacing = enabled",
+      "recommendation": "Вкл: Пробелы в списке параметров. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:parameter-list-wrapping": {
+      "what": "Переносы списка параметров · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_parameter-list-wrapping = enabled",
+      "recommendation": "Вкл: Переносы списка параметров. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:parameter-wrapping": {
+      "what": "Переносы отдельных параметров · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_parameter-wrapping = enabled",
+      "recommendation": "Вкл: Переносы отдельных параметров. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:paren-spacing": {
+      "what": "Пробелы около круглых скобок · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_paren-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около круглых скобок. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:property-naming": {
+      "what": "Имена свойств и констант · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_property-naming = enabled",
+      "recommendation": "Выкл: Имена свойств и констант. Переименование может затронуть API; не привязывать его к обычному запуску форматера."
+    },
+    "ktlint:standard:property-wrapping": {
+      "what": "Переносы объявления свойства · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_property-wrapping = enabled",
+      "recommendation": "Вкл: Переносы объявления свойства. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:range-spacing": {
+      "what": "Пробелы около операторов диапазона · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_range-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около операторов диапазона. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:spacing-around-angle-brackets": {
+      "what": "Пробелы около угловых скобок типов · форматирование. Сейчас в .5: вкл.",
+      "example": "val a: Map< Int, String> = mapOf()\nval b: Map<Int, String > = mapOf()\nval c: Map <Int, String> = mapOf()",
+      "recommendation": "Вкл: Пробелы около угловых скобок типов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:spacing-between-declarations-with-annotations": {
+      "what": "Интервалы между объявлениями с аннотациями · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_spacing-between-declarations-with-annotations = enabled",
+      "recommendation": "Выкл: Интервалы между объявлениями с аннотациями. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:spacing-between-declarations-with-comments": {
+      "what": "Интервалы между объявлениями с комментариями · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_spacing-between-declarations-with-comments = enabled",
+      "recommendation": "Вкл: Интервалы между объявлениями с комментариями. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:spacing-between-function-name-and-opening-parenthesis": {
+      "what": "Пробел между именем функции и открывающей скобкой · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_spacing-between-function-name-and-opening-parenthesis = enabled",
+      "recommendation": "Вкл: Пробел между именем функции и открывающей скобкой. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:square-brackets-spacing": {
+      "what": "Пробелы около квадратных скобок · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo1 = bar [1]\nval foo2 = bar[ 1]\nval foo3 = bar[1 ]",
+      "recommendation": "Вкл: Пробелы около квадратных скобок. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:statement-wrapping": {
+      "what": "Расположение statements на строках · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_statement-wrapping = enabled",
+      "recommendation": "Вкл: Расположение statements на строках. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:string-template": {
+      "what": "Оформление и упрощение строковых шаблонов · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo = \"${foo} hello\"",
+      "recommendation": "Вкл: Оформление и упрощение строковых шаблонов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:string-template-indent": {
+      "what": "Отступы многострочных строковых шаблонов · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo = \"\"\"\n          line1\n          line2\n          \"\"\".trimIndent()\n\nfun foo() {\n    return \"\"\"\n        line1\n        line2\n    \"\"\".trimIndent()\n}",
+      "recommendation": "Выкл для общего форматера: Отступы многострочных строковых шаблонов. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:then-spacing": {
+      "what": "Пробел между условием if и его ветвью · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_then-spacing = enabled",
+      "recommendation": "Вкл: Пробел между условием if и его ветвью. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:trailing-comma-on-call-site": {
+      "what": "Последняя запятая в многострочных вызовах · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo =\n    FooWrapper(Foo(\n        a = 3,\n        b = 4,\n    ),) // it's weird to insert \",\" between unwrapped (continued) parenthesis",
+      "recommendation": "Выкл: Последняя запятая в многострочных вызовах. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:trailing-comma-on-declaration-site": {
+      "what": "Последняя запятая в многострочных объявлениях · форматирование. Сейчас в .5: выкл.",
+      "example": "class FooWrapper(val foo = Foo(\n    a = 3,\n    b = 4,\n),) // it's weird to insert \",\" between unwrapped (continued) parenthesis",
+      "recommendation": "Выкл: Последняя запятая в многострочных объявлениях. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "ktlint:standard:try-catch-finally-spacing": {
+      "what": "Расположение try/catch/finally и их блоков · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_try-catch-finally-spacing = enabled",
+      "recommendation": "Выкл для общего форматера: Расположение try/catch/finally и их блоков. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:type-argument-comment": {
+      "what": "Расположение комментариев у аргументов типов · форматирование. Сейчас в .5: вкл.",
+      "example": "fun Foo<out /* some comment */ Any>.foo() {}\nfun Foo<\n    out Any, // some comment\n    >.foo() {}",
+      "recommendation": "Вкл: Расположение комментариев у аргументов типов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:type-argument-list-spacing": {
+      "what": "Пробелы в списке аргументов типов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_type-argument-list-spacing = enabled",
+      "recommendation": "Вкл: Пробелы в списке аргументов типов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:type-parameter-comment": {
+      "what": "Расположение комментариев у параметров типов · форматирование. Сейчас в .5: вкл.",
+      "example": "class Foo1<in /* some comment */ Bar>\nclass Foo2<\n    in Bar, // some comment\n    >",
+      "recommendation": "Вкл: Расположение комментариев у параметров типов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:type-parameter-list-spacing": {
+      "what": "Пробелы в списке параметров типов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_type-parameter-list-spacing = enabled",
+      "recommendation": "Вкл: Пробелы в списке параметров типов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:unary-op-spacing": {
+      "what": "Пробелы около унарных операторов · форматирование. Сейчас в .5: вкл.",
+      "example": "Пример настройки: ktlint_standard_unary-op-spacing = enabled",
+      "recommendation": "Вкл: Пробелы около унарных операторов. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:unnecessary-parentheses-before-trailing-lambda": {
+      "what": "Ненужные круглые скобки перед trailing lambda · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo = \"some-string\".count() { it == '-' }",
+      "recommendation": "Вкл: Ненужные круглые скобки перед trailing lambda. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:value-argument-comment": {
+      "what": "Расположение комментариев у аргументов вызова · форматирование. Сейчас в .5: вкл.",
+      "example": "val foo1 = foo(bar /* some comment */ = \"bar\")\nval foo2 = \n    foo(\n        bar = // some comment\n            \"bar\"\n    )",
+      "recommendation": "Вкл: Расположение комментариев у аргументов вызова. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:value-parameter-comment": {
+      "what": "Расположение комментариев у параметров объявления · форматирование. Сейчас в .5: вкл.",
+      "example": "class Foo1(\n   bar = /** some kdoc */ \"bar\"\n)\nclass Foo2(\n   bar = /* some comment */ \"bar\"\n)\nclass Foo3(\n    bar =\n       // some comment\n       \"bar\"\n)",
+      "recommendation": "Вкл: Расположение комментариев у параметров объявления. Одинаковый результат автоформатирования избавляет от ручных правок при ревью."
+    },
+    "ktlint:standard:when-entry-bracing": {
+      "what": "Скобки ветвей when при наличии блока/многострочного тела · форматирование. Сейчас в .5: выкл.",
+      "example": "val foo3 =\n    when (bar) {\n        BAR1 -> \"bar1\"\n        BAR2 -> {\n            \"bar2\"\n        }\n        else -> null\n    }\n\nval foo4 =\n    when (bar) {\n        BAR1 -> \"bar1\"\n        BAR2 ->\n            \"bar2\"\n        else -> null\n    }",
+      "recommendation": "Выкл для общего форматера: Скобки ветвей when при наличии блока/многострочного тела. Такое изменение формы само по себе не оправдывает переписывание существующего кода."
+    },
+    "ktlint:standard:wrapping": {
+      "what": "Общие проверки переносов синтаксических конструкций · форматирование. Сейчас в .5: выкл.",
+      "example": "Пример настройки: ktlint_standard_wrapping = enabled",
+      "recommendation": "Выкл: Общие проверки переносов синтаксических конструкций. В этой области уже есть командное оформление; два форматера могут предложить разные правки."
+    },
+    "architecture:ScreenForbiddenParameterType": {
+      "what": "Передача NavController в функцию экрана · проверка с типами. Сейчас в .5: вкл.",
+      "example": "@Composable fun ProfileScreen(nav: NavController) { … }",
+      "recommendation": "Вкл: экрану проще передать событие onBack, чем привязывать его и тесты к NavController."
+    },
+    "architecture:LayerForbiddenDependency": {
+      "what": "Зависимость UI или domain от модели данных · проверка с типами. Сейчас в .5: вкл.",
+      "example": "package sample.domain; import sample.data.dto.UserDto",
+      "recommendation": "Вкл: зависимость UI или domain от transport DTO связывает их с изменениями формата данных."
+    }
+  }
+}

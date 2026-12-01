@@ -127,13 +127,25 @@ allprojects { repositories { mavenCentral() } }
             ":contracts", ":ui", ":domain"}
         shutil.copyfile(path, evidence / (label + "-coverage.json"))
 
-    execute("02-consume-v1", consumer, ["qualityArchitecture"])
+    execute("02-consume-v1", consumer, ["qualityDetektAll"])
     coverage("02-v1")
     managed = {str(p.relative_to(consumer)): sha(p) for p in (consumer / ".quality").rglob("*")
                if p.is_file() and p.suffix in (".jar", ".properties")}
     a2 = author("author-v2")
     versions2 = a2 / "nur-quality-plugin/src/main/resources/quality/versions.properties"
     versions2.write_text(versions2.read_text().replace("release=" + v1, "release=" + v2))
+    # Probe update/rollback and formatter scope with known rules even if the
+    # surveyed profile deliberately disables the rules used by these fixtures.
+    is_personal = "-profile." in v1
+    if is_personal:
+        resources = versions2.parent
+        (resources / "architecture.yml").write_text(
+            "config:\n  validation: true\n  excludes: [TeamArchitecture]\n"
+            "TeamArchitecture:\n  active: true\n  ScreenForbiddenParameterType:\n    active: true\n")
+        (resources / "detekt.yml").write_text("config:\n  validation: true\n")
+        (a2 / "config/profiles/nur-reference.editorconfig").write_text(
+            "root = true\n[*.{kt,kts}]\nktlint_code_style = android_studio\n"
+            "ktlint_standard_op-spacing = enabled\n")
     rule = a2 / "nur-detekt-rules/ArchitectureRules.kt"
     text = rule.read_text()
     message = "Keep navigation in the host; pass callbacks to Screen/Content."
@@ -161,7 +173,7 @@ allprojects { repositories { mavenCentral() } }
     execute("07-reject-upload-without-tag", a1 / "nur-quality-plugin",
             ["publishAllPublicationsToGitHubRepository"], False, "Release tag must exactly match",
             {"GITHUB_ACTOR": "synthetic", "GITHUB_TOKEN": "synthetic-not-a-credential"})
-    result["format_scope"] = run_format_scope(work, evidence, repository, v1, execute)
+    result["format_scope"] = run_format_scope(work, evidence, repository, v2 if is_personal else v1, execute)
     result["ksp"] = run_ksp(work, evidence, repository, v1, execute)
     result.update(passed=True, version_update_rollback=True, marker_and_implementation=True,
                   no_source_plugin_in_consumer=True, new_bytecode_seen=True,
