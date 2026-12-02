@@ -185,4 +185,14 @@ allprojects { repositories { mavenCentral() } }
 
 
 if __name__ == "__main__":
+    if (os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
+            os.environ.get("GITHUB_REF") == "refs/heads/tools/rule-survey"):
+        # The existing read-only acceptance job also exercises the survey on manual branch runs.
+        subprocess.run(["git", "fetch", "origin", "tag", "v0.8.0-pilot.5", "tag", "v0.8.0-pilot.6"], check=True)
+        subprocess.run(["git", "branch", "survey-ci-base", "v0.8.0-pilot.6"], check=True)
+        identity = {"GIT_AUTHOR_NAME": "Survey CI", "GIT_AUTHOR_EMAIL": "survey-ci@users.noreply.github.com"}
+        for role in ("NAME", "EMAIL"):
+            identity["GIT_COMMITTER_" + role] = identity["GIT_AUTHOR_" + role]
+        for ref, version in [("v0.8.0-pilot.5", "0.8.0-pilot.5"), ("survey-ci-base", "0.8.0-pilot.6")]:
+            subprocess.run(["python3", "ci/survey_profile.py", ref, version], env={**os.environ, **identity}, check=True)
     main()
