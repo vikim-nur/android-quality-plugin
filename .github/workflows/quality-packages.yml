@@ -12,10 +12,10 @@ on:
         options: [check, candidate, promote]
         default: check
       version:
-        description: 'candidate: целевая версия (0.1.2); promote: выбранный RC (0.1.2-rc.29)'
+        description: 'candidate — номер нового выпуска без v, например 0.8.1; promote — полный номер одобренного RC; check — оставить пустым'
         type: string
       ballot:
-        description: 'JSON ответов из анкеты (только для candidate; будет публичным)'
+        description: 'Только для candidate: вставьте JSON из анкеты. База (например pilot.6) уже указана в JSON. Ответы будут публичными.'
         type: string
 permissions:
   contents: read
