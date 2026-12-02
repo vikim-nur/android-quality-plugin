@@ -9,13 +9,15 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 SURVEY = ROOT / 'docs/survey/pilot5'
-BASES = {item['sha']: item['version'] for item in json.loads((SURVEY / 'versions.json').read_text())['versions']}
+def published_bases():
+    index = json.loads((SURVEY / 'versions.json').read_text())
+    return {item['sha']: item['version'] for item in index['versions']}
 
 
 def validate(data):
     manifest = json.loads((SURVEY / 'manifest.json').read_text())
     base = data['base']; answers = data['answers']
-    if not isinstance(base, dict) or base.get('sha') not in BASES or BASES[base['sha']] != base.get('version'):
+    if not isinstance(base, dict) or not isinstance(base.get('sha'), str) or base.get('version') is None or published_bases().get(base['sha']) != base['version']:
         raise ValueError('Для сборки кнопкой выберите проверенный выпуск из списка анкеты.')
     if any(data[key] != manifest[key] for key in ('catalog', 'questionnaire')):
         raise ValueError('Нужна актуальная редакция анкеты.')

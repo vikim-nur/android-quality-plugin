@@ -4,15 +4,16 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
-from survey_package import BASES, ROOT, SURVEY
+from survey_package import published_bases, ROOT, SURVEY
 
 with tempfile.TemporaryDirectory() as directory:
     repo = Path(directory)/'repo'
     subprocess.run(['git','clone','--quiet',str(ROOT),repo],check=True)
-    sha = next(sha for sha,version in BASES.items() if version.endswith('pilot.6'))
+    bases = published_bases()
+    sha = next(sha for sha,version in bases.items() if version.endswith('pilot.6'))
     manifest = json.loads((SURVEY/'manifest.json').read_text())
     ballot = {key:manifest[key] for key in ('catalog','questionnaire')}
-    ballot.update(base={'version':BASES[sha],'sha':sha}, answers={'ktlint:standard:op-spacing':'off'})
+    ballot.update(base={'version':bases[sha],'sha':sha}, answers={'ktlint:standard:op-spacing':'off'})
     env = {**os.environ, 'SURVEY_BALLOT':json.dumps(ballot)}
     for action in ('candidate','promote'):
         subprocess.run(['python3','ci/survey_release.py',action,'0.1.2-rc.29'],cwd=repo,env=env,check=True)
@@ -30,3 +31,12 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run(register + ['0.1.2'],cwd=repo,check=True)
     assert json.loads(index_path.read_text())['versions'].count(base)==1
     print('Survey index verified: stable selected, RC excluded, base switch recomputed.')
+    future = Path(directory)/'future'
+    subprocess.run(['git','worktree','add','--detach',future,'v0.1.2'],cwd=repo,check=True)
+    with (future/'config/profiles/nur-reference.editorconfig').open('a') as f:
+        f.write('\nktlint_standard_future-rule = enabled\n')
+    subprocess.run(['git','commit','-am','Synthetic unknown rule'],cwd=future,env=env,check=True)
+    subprocess.run(['git','tag','v0.1.3'],cwd=future,check=True)
+    subprocess.run(register + ['0.1.3'],cwd=repo,check=True)
+    index = json.loads(index_path.read_text())
+    assert index['versions'][0] == base and 'future-rule' in index['review'][0]['reason']
