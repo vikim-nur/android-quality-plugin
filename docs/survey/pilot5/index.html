@@ -1739,7 +1739,8 @@ async function loadPublishedBases() {
 }
 loadPublishedBases().catch(() => {});
 const fill = document.createElement("button");
-fill.textContent = "Заполнить без ответа по базе";
+fill.textContent = "Заполнить пропуски настройками выбранной версии";
+fill.title = "Для вопросов без ответа выбрать «Включить» или «Выключить», как в выбранной версии плагина. Ваши ответы, включая «Потом», сохранятся.";
 fill.onclick = () => {
   for (const card of cards) {
     if (!answers[card.dataset.id]) answers[card.dataset.id] = card.dataset.base;
