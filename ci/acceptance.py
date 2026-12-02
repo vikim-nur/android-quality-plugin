@@ -187,7 +187,7 @@ allprojects { repositories { mavenCentral() } }
 if __name__ == "__main__":
     if ((Path(__file__).parent / "survey_promotion_check.py").is_file() and
             os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
-            os.environ.get("GITHUB_REF") == "refs/heads/tools/rule-survey"):
+            os.environ.get("GITHUB_REF") in ("refs/heads/main", "refs/heads/tools/rule-survey")):
         # The existing read-only acceptance job also exercises the survey on manual branch runs.
         subprocess.run(["git", "fetch", "origin", "tag", "v0.8.0-pilot.5", "tag", "v0.8.0-pilot.6"], check=True)
         subprocess.run(["git", "branch", "survey-ci-base", "v0.8.0-pilot.6"], check=True)

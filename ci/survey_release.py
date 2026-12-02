@@ -78,9 +78,9 @@ def main():
     if not re.fullmatch(VERSION+r'-rc\.[1-9]\d*', args.candidate):
         parser.error('Expected a complete RC number')
     if args.publish and (os.environ.get('GITHUB_REPOSITORY') != 'vikim-nur/android-quality-plugin' or
-                         os.environ.get('GITHUB_REF') != 'refs/heads/tools/rule-survey' or
+                         os.environ.get('GITHUB_REF') not in ('refs/heads/main', 'refs/heads/tools/rule-survey') or
                          os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'):
-        parser.error('Publication is restricted to a manual dispatch on tools/rule-survey')
+        parser.error('Publication is restricted to a manual dispatch on main or tools/rule-survey')
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory); out = tmp/'release'; version=args.candidate
         if args.action=='candidate':

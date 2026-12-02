@@ -1,0 +1,22 @@
+name: Собрать кандидата
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Номер нового выпуска без v, например 0.8.1
+        required: true
+        type: string
+      ballot:
+        description: Вставьте JSON из анкеты целиком. Ответы будут публичными.
+        required: true
+        type: string
+permissions:
+  contents: write
+  packages: write
+jobs:
+  candidate:
+    uses: vikim-nur/android-quality-plugin/.github/workflows/quality-packages.yml@tools/rule-survey
+    with:
+      operation: candidate
+      version: ${{ inputs.version }}
+      ballot: ${{ inputs.ballot }}

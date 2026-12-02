@@ -1,0 +1,10 @@
+name: Проверить сборку
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: vikim-nur/android-quality-plugin/.github/workflows/survey-acceptance.yml@tools/rule-survey
+    with:
+      checkout-ref: tools/rule-survey

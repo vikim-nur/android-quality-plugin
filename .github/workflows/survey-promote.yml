@@ -1,0 +1,17 @@
+name: Выпустить выбранного кандидата
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Полный номер проверенного кандидата без v, например 0.8.1-rc.29
+        required: true
+        type: string
+permissions:
+  contents: write
+  packages: write
+jobs:
+  promote:
+    uses: vikim-nur/android-quality-plugin/.github/workflows/quality-packages.yml@tools/rule-survey
+    with:
+      operation: promote
+      version: ${{ inputs.candidate }}
