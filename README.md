@@ -4,7 +4,7 @@
 
 ## Свой профиль из анкеты
 
-[Пройти анкету по 385 правилам](https://vikim-nur.github.io/android-quality-plugin/survey/) · [Инструкция по сборке профиля](docs/survey/pilot5/README.md). Версию плагина можно выбрать в анкете.
+[Пройти анкету по 385 правилам](https://vikim-nur.github.io/android-quality-plugin/survey/) · [Инструкция по сборке профиля](docs/survey/README.md). Версию плагина можно выбрать в анкете.
 
 ## Я работаю над приложением. Что делать?
 

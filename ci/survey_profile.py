@@ -13,7 +13,7 @@ def run(*args, cwd=None):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-survey = Path('docs/survey/pilot5').resolve()
+survey = Path('docs/survey').resolve()
 manifest = json.loads((survey / 'manifest.json').read_text())
 ref, expected_version = sys.argv[1:]
 with tempfile.TemporaryDirectory() as directory:

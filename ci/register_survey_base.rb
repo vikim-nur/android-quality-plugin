@@ -1,5 +1,5 @@
 # Called after a stable package has been downloaded and verified by release CI.
-require_relative '../docs/survey/pilot5/base'
+require_relative '../docs/survey/base'
 require 'rubygems/version'
 
 version = ARGV.fetch(0)

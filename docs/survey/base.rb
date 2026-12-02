@@ -87,7 +87,7 @@ end
 if $PROGRAM_NAME == __FILE__
   abort 'ruby base.rb TAG_OR_BRANCH NEW.html' unless ARGV.size == 2
   base = SurveyBase.resolve(ARGV[0]); target = ARGV[1]
-  page = (SurveyBase::DIR.parent / 'index.html').read.sub(/^const initialBase = .*;$/) { "const initialBase = #{JSON.generate(base)};" }
+  page = (SurveyBase::DIR / 'index.html').read.sub(/^const initialBase = .*;$/) { "const initialBase = #{JSON.generate(base)};" }
   File.open(target, 'wx') { |file| file.write(page) }
   puts "#{target}: #{base['ref']} @ #{base['sha']}"
 end

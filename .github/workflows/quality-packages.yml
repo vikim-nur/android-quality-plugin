@@ -145,7 +145,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           if [[ "$GITHUB_EVENT_NAME" = workflow_dispatch ]]; then version="${CANDIDATE%-rc.*}"; fi
           ruby ci/register_survey_base.rb "$version"
-          git add docs/survey/pilot5/versions.json
+          git add docs/survey/versions.json
           if ! git diff --cached --quiet; then
             git -c user.name='Survey CI' -c user.email='survey@users.noreply.github.com' commit -m "Register verified survey base $version"
             git push origin HEAD:refs/heads/tools/rule-survey

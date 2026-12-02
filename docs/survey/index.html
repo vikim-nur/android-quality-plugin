@@ -30,7 +30,7 @@ legend { padding:0 .4rem; max-width:100%; font-weight:650; line-height:1.35; } .
 @media(max-width:42rem) { .filters { grid-template-columns:minmax(0,1fr); gap:.7rem; }.search { grid-column:auto; }.actions>* { flex:1 1 12rem; }.card { padding:.7rem .8rem .9rem; } }
 </style>
 <h1>Анкета правил Android</h1><p class="intro">Выберите версию плагина и отметьте правила. Ответы сохраняются в этом браузере. «Потом» оставляет настройку выбранной версии.</p>
-<nav aria-label="Справка и сборка"><a href="https://github.com/vikim-nur/android-quality-plugin/blob/tools/rule-survey/docs/survey/pilot5/README.md">Как пользоваться анкетой</a><a href="https://github.com/vikim-nur/android-quality-plugin/actions/workflows/survey-candidate.yml">Собрать кандидата на GitHub</a></nav>
+<nav aria-label="Справка и сборка"><a href="https://github.com/vikim-nur/android-quality-plugin/blob/tools/rule-survey/docs/survey/README.md">Как пользоваться анкетой</a><a href="https://github.com/vikim-nur/android-quality-plugin/actions/workflows/survey-candidate.yml">Собрать кандидата на GitHub</a></nav>
 <header><div class="meta"><h2>Версия и фильтры</h2><span>Коммит: <code id="baseSha"></code></span></div>
 <div class="filters"><label class="field">Версия плагина<select id="basePicker"></select></label><label class="field">Раздел<select id="sectionFilter"></select></label><label class="field">Настройка в этой версии<select id="baselineFilter"></select></label>
 <label class="field search">Поиск<input type="search" id="q" placeholder="Название правила или текст"></label><label class="check"><input id="pending" type="checkbox">Только без ответа</label></div>
@@ -1747,7 +1747,7 @@ basePicker.onchange = () => {
 async function loadPublishedBases() {
   if (!['http:', 'https:'].includes(location.protocol)) return;
   const indexURL = location.hostname === 'vikim-nur.github.io'
-    ? 'https://raw.githubusercontent.com/vikim-nur/android-quality-plugin/tools/rule-survey/docs/survey/pilot5/versions.json'
+    ? 'https://raw.githubusercontent.com/vikim-nur/android-quality-plugin/tools/rule-survey/docs/survey/versions.json'
     : './versions.json';
   const response = await fetch(indexURL, {cache:'no-cache'});
   if (!response.ok) return;

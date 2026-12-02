@@ -8,7 +8,7 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-SURVEY = ROOT / 'docs/survey/pilot5'
+SURVEY = ROOT / 'docs/survey'
 def published_bases():
     index = json.loads((SURVEY / 'versions.json').read_text())
     return {item['sha']: item['version'] for item in index['versions']}
@@ -37,7 +37,7 @@ def package(data, output):
         answers = work/'answers.json'; answers.write_text(json.dumps(ballot))
         env = {**os.environ,'GIT_AUTHOR_NAME':'Survey build','GIT_COMMITTER_NAME':'Survey build',
                'GIT_AUTHOR_EMAIL':'survey@localhost','GIT_COMMITTER_EMAIL':'survey@localhost'}
-        subprocess.run(['ruby',author/'docs/survey/pilot5/profile.rb',answers,profile,'--keep-base'],env=env,check=True)
+        subprocess.run(['ruby',author/'docs/survey/profile.rb',answers,profile,'--keep-base'],env=env,check=True)
         module = profile/'nur-quality-plugin'; repo = module/'build/delivery-maven'
         version = next(line.removeprefix('release=') for line in (module/'src/main/resources/quality/versions.properties').read_text().splitlines() if line.startswith('release='))
         consumer = work/'consumer'; consumer.mkdir()

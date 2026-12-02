@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert diff.splitlines()==['nur-quality-plugin/src/main/resources/quality/versions.properties']
     print('Promotion verified: v0.1.2-rc.29 -> v0.1.2; only version changed.')
     register = ['ruby','ci/register_survey_base.rb']
-    index_path = repo / 'docs/survey/pilot5/versions.json'
+    index_path = repo / 'docs/survey/versions.json'
     # Isolate the synthetic release namespace even once real 0.1.2 exists.
     fixture = json.loads(index_path.read_text())
     fixture['versions'] = [b for b in fixture['versions'] if b['version'] in ('0.8.0-pilot.5','0.8.0-pilot.6')]
