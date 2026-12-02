@@ -1597,6 +1597,11 @@ let base, key;
 for (const b of bases) basePicker.add(new Option(b.ref, b.sha));
 function loadBase(b) {
   base = b;
+  for (const card of cards) {
+    const flag = (b.overrides || {})[card.dataset.id];
+    card.dataset.base = typeof flag === 'boolean' ? (flag ? 'on' : 'off') : originalFlags.get(card.dataset.id);
+    card.querySelector('.base-badge').textContent = card.dataset.base === 'on' ? 'Включено в базе' : 'Выключено в базе';
+  }
   basePicker.value = b.sha;
   baseSha.textContent = b.sha.slice(0,12);
   key = b.sha === pilot5.sha ? storagePrefix : storagePrefix+":"+b.sha;
@@ -1604,12 +1609,13 @@ function loadBase(b) {
   try { Object.assign(answers, JSON.parse(localStorage.getItem(key)||"{}")); } catch {}
 }
 const cards=[...document.querySelectorAll("fieldset")], answers={};
+const originalFlags = new Map(cards.map(c => [c.dataset.id, c.dataset.base]));
 loadBase(new URLSearchParams(location.search).get("base") === "5" ? pilot5 : initialBase);
 function refresh(){for(const c of cards){c.hidden=!c.textContent.toLowerCase().includes(q.value.toLowerCase())||(pending.checked&&!!answers[c.dataset.id])}statusBox.textContent=Object.keys(answers).length+" / "+cards.length}
 const statusBox=document.querySelector("output");
 for(const c of cards)for(const input of c.querySelectorAll("input")){input.checked=answers[c.dataset.id]===input.value;input.onchange=()=>{answers[c.dataset.id]=input.value;try{localStorage.setItem(key,JSON.stringify(answers))}catch{}refresh()}}
 q.oninput=refresh;pending.onchange=refresh;refresh();
-save.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({catalog,questionnaire,base,answers},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="quality-answers-"+base.sha.slice(0,12)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+save.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({catalog,questionnaire,base:{ref:base.ref,sha:base.sha,version:base.version},answers},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="quality-answers-"+base.sha.slice(0,12)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 </script><script>
 // Native controls also work when index.html is opened directly from disk.
 const toolbar = document.querySelector("header");
@@ -1624,10 +1630,16 @@ toolbar.prepend(section);
 const baseline = document.createElement("select");
 baseline.setAttribute("aria-label", "Статус правила в базовом профиле");
 baseline.add(new Option("Все статусы базы", ""));
-for (const [value, title] of [["on", "Включено"], ["off", "Выключено"]]) {
-  const count = cards.filter(card => card.dataset.base === value).length;
-  baseline.add(new Option(`${title} в базе (${count})`, value));
+function updateCounts() {
+  const selected = baseline.value;
+  baseline.length = 1;
+  for (const [value, title] of [["on", "Включено"], ["off", "Выключено"]]) {
+    const count = cards.filter(card => card.dataset.base === value).length;
+    baseline.add(new Option(`${title} в базе (${count})`, value));
+  }
+  baseline.value = selected;
 }
+updateCounts();
 section.after(baseline);
 const baseRefresh = refresh;
 refresh = () => {
@@ -1657,7 +1669,7 @@ async function enableBuild() {
     button.disabled = true;
     state.textContent = 'Отправка ответов…';
     try {
-      const response = await fetch('/api/builds', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({catalog,questionnaire,base,answers})});
+      const response = await fetch('/api/builds', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({catalog,questionnaire,base:{ref:base.ref,sha:base.sha,version:base.version},answers})});
       if (!response.ok) throw Error(response.status === 429 ? 'Сборщик занят. Попробуйте позже.' : 'Не удалось отправить ответы. Проверьте выбранную базу.');
       const {url} = await response.json();
       state.textContent = mode === 'gitlab' ? 'Сборка в GitLab CI…' : 'Локальная сборка…';
@@ -1692,10 +1704,40 @@ function showAnswers() {
     statusBox.textContent += " — скачайте JSON: браузер не сохранил ответы.";
   }
 }
+let selectedByUser = false;
 basePicker.onchange = () => {
+  selectedByUser = true;
   loadBase(bases.find(b => b.sha === basePicker.value));
+  updateCounts();
   showAnswers();
 };
+// Keep votes pinned if the release list arrives while someone is filling out the page.
+async function loadPublishedBases() {
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+  const indexURL = location.hostname === 'vikim-nur.github.io'
+    ? 'https://raw.githubusercontent.com/vikim-nur/android-quality-plugin/tools/rule-survey/docs/survey/pilot5/versions.json'
+    : './versions.json';
+  const response = await fetch(indexURL, {cache:'no-cache'});
+  if (!response.ok) return;
+  const index = await response.json();
+  if (index.catalog !== catalog || !index.versions.length) return;
+  const known = new Set(originalFlags.keys());
+  for (const b of index.versions) {
+    if (!/^[0-9a-f]{40}$/.test(b.sha) || !/^\d+\.\d+\.\d+(?:-pilot\.\d+)?$/.test(b.version) ||
+        !b.overrides || !Object.entries(b.overrides).every(([id,v]) => known.has(id) && typeof v === 'boolean')) return;
+  }
+  for (const b of index.versions) {
+    if (!bases.some(item => item.sha === b.sha)) { bases.push(b); basePicker.add(new Option(b.ref,b.sha)); }
+  }
+  if (!selectedByUser && initialBase === pilot6 && !Object.keys(answers).length && !location.search) {
+    loadBase(index.versions[0]); updateCounts(); showAnswers();
+  }
+  for (const item of index.review) {
+    const note = document.createElement('p'); note.textContent = item.version + ' — нужна новая редакция анкеты: ' + item.reason;
+    basePicker.parentNode.after(note);
+  }
+}
+loadPublishedBases().catch(() => {});
 const fill = document.createElement("button");
 fill.textContent = "Заполнить без ответа по базе";
 fill.onclick = () => {

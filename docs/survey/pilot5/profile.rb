@@ -20,7 +20,9 @@ selection = ballot.fetch("base") { {"ref" => "v#{manifest.fetch('base')}", "sha"
 abort "Некорректная база ответов" unless selection.is_a?(Hash) && selection["sha"].is_a?(String) && selection["sha"].match?(/\A[0-9a-f]{40}\z/)
 base = SurveyBase.resolve(selection.fetch("sha"))
 abort "Версия не соответствует коммиту" unless selection["version"] == base["version"]
-rules = manifest.fetch("rules")
+rules = manifest.fetch("rules").to_h do |id, rule|
+  [id, rule.merge("base" => base.fetch("overrides").fetch(id, rule["base"]))]
+end
 answers = ballot.fetch("answers")
 abort "Некорректные ответы" unless answers.is_a?(Hash) && answers.all? { |id,v| rules.key?(id) && %w[on off later].include?(v) }
 changes = answers.sort.select { |id,v| v != "later" && (v == "on") != rules[id]["base"] }

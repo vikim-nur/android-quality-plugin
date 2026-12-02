@@ -19,3 +19,14 @@ with tempfile.TemporaryDirectory() as directory:
     diff = subprocess.check_output(['git','diff','--name-only','v0.1.2-rc.29','v0.1.2'],cwd=repo,text=True)
     assert diff.splitlines()==['nur-quality-plugin/src/main/resources/quality/versions.properties']
     print('Promotion verified: v0.1.2-rc.29 -> v0.1.2; only version changed.')
+    register = ['ruby','ci/register_survey_base.rb']
+    index_path = repo / 'docs/survey/pilot5/versions.json'
+    original = index_path.read_bytes()
+    subprocess.run(register + ['0.1.2-rc.29'],cwd=repo,check=True)
+    assert index_path.read_bytes() == original
+    subprocess.run(register + ['0.1.2'],cwd=repo,check=True)
+    base = json.loads(index_path.read_text())['versions'][0]
+    assert base['version']=='0.1.2' and base['overrides']=={'ktlint:standard:op-spacing':False}, base
+    subprocess.run(register + ['0.1.2'],cwd=repo,check=True)
+    assert json.loads(index_path.read_text())['versions'].count(base)==1
+    print('Survey index verified: stable selected, RC excluded, base switch recomputed.')

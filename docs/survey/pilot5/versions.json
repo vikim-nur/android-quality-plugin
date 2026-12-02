@@ -1,0 +1,18 @@
+{
+  "catalog": "a5f17f6b59c218b34b083b1b4454b2d8d12861dba1cadf6e566e7e3966d7d000",
+  "versions": [
+    {
+      "version": "0.8.0-pilot.6",
+      "ref": "v0.8.0-pilot.6",
+      "sha": "a21b29bf1ec77be9c986e1e8c2bde6ee74408b90",
+      "overrides": {}
+    },
+    {
+      "version": "0.8.0-pilot.5",
+      "ref": "v0.8.0-pilot.5",
+      "sha": "4f67cca280081f62af5b26457e784ebde532a25e",
+      "overrides": {}
+    }
+  ],
+  "review": []
+}

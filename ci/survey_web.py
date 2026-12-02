@@ -74,6 +74,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host') != urlsplit(origin).netloc: return self.send(403,b'{}')
         if self.path=='/': return self.send(200,(SURVEY/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if self.path=='/versions.json': return self.send(200,(SURVEY/'versions.json').read_bytes())
         if self.path=='/api/mode': return self.send(200,json.dumps({'mode':'local' if args.local_preview else 'gitlab'}).encode())
         parts=self.path.split('/')
         if len(parts) not in (4,5) or parts[1:3]!=['api','builds']: return self.send(404,b'{}')

@@ -149,3 +149,33 @@ jobs:
           fi
           python3 ci/survey_release.py "$OPERATION" "$candidate" --publish
           echo "Verified package for $candidate ($OPERATION)" >> "$GITHUB_STEP_SUMMARY"
+  update-survey:
+    needs: [publish, survey-release]
+    if: >-
+      always() && !cancelled() &&
+      ((needs.survey-release.result == 'success' && inputs.operation == 'promote') ||
+       (needs.publish.result == 'success' && !contains(github.ref_name, '-profile.') && !contains(github.ref_name, '-rc.')))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: published-survey-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: tools/rule-survey
+          fetch-depth: 0
+      - name: Register verified package for the survey
+        env:
+          CANDIDATE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_EVENT_NAME" = workflow_dispatch ]]; then version="${CANDIDATE%-rc.*}"; fi
+          ruby ci/register_survey_base.rb "$version"
+          git add docs/survey/pilot5/versions.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='Survey CI' -c user.email='survey@users.noreply.github.com' commit -m "Register verified survey base $version"
+            git push origin HEAD:refs/heads/tools/rule-survey
+          fi
