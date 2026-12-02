@@ -8,7 +8,8 @@ from survey_package import published_bases, ROOT, SURVEY
 
 with tempfile.TemporaryDirectory() as directory:
     repo = Path(directory)/'repo'
-    subprocess.run(['git','clone','--quiet',str(ROOT),repo],check=True)
+    subprocess.run(['git','clone','--quiet','--no-tags',str(ROOT),repo],check=True)
+    subprocess.run(['git','fetch','origin','tag','v0.8.0-pilot.5','tag','v0.8.0-pilot.6'],cwd=repo,check=True)
     bases = published_bases()
     sha = next(sha for sha,version in bases.items() if version.endswith('pilot.6'))
     manifest = json.loads((SURVEY/'manifest.json').read_text())
@@ -22,6 +23,11 @@ with tempfile.TemporaryDirectory() as directory:
     print('Promotion verified: v0.1.2-rc.29 -> v0.1.2; only version changed.')
     register = ['ruby','ci/register_survey_base.rb']
     index_path = repo / 'docs/survey/pilot5/versions.json'
+    # Isolate the synthetic release namespace even once real 0.1.2 exists.
+    fixture = json.loads(index_path.read_text())
+    fixture['versions'] = [b for b in fixture['versions'] if b['version'] in ('0.8.0-pilot.5','0.8.0-pilot.6')]
+    fixture['review'] = []
+    index_path.write_text(json.dumps(fixture))
     original = index_path.read_bytes()
     subprocess.run(register + ['0.1.2-rc.29'],cwd=repo,check=True)
     assert index_path.read_bytes() == original
