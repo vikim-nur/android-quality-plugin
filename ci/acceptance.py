@@ -136,7 +136,7 @@ allprojects { repositories { mavenCentral() } }
     versions2.write_text(versions2.read_text().replace("release=" + v1, "release=" + v2))
     # Probe update/rollback and formatter scope with known rules even if the
     # surveyed profile deliberately disables the rules used by these fixtures.
-    is_personal = "-profile." in v1
+    is_personal = "-profile." in v1 or (source / "survey-release.json").exists()
     if is_personal:
         resources = versions2.parent
         (resources / "architecture.yml").write_text(
@@ -195,4 +195,5 @@ if __name__ == "__main__":
             identity["GIT_COMMITTER_" + role] = identity["GIT_AUTHOR_" + role]
         for ref, version in [("v0.8.0-pilot.5", "0.8.0-pilot.5"), ("survey-ci-base", "0.8.0-pilot.6")]:
             subprocess.run(["python3", "ci/survey_profile.py", ref, version], env={**os.environ, **identity}, check=True)
+        subprocess.run(["python3", "ci/survey_promotion_check.py"], env={**os.environ, **identity}, check=True)
     main()
