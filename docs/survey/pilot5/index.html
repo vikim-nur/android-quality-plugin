@@ -1641,6 +1641,40 @@ refresh = () => {
   }
 };
 baseline.onchange = section.onchange = q.oninput = pending.onchange = refresh;
+// The same-origin backend keeps GitLab credentials out of the downloaded HTML.
+async function enableBuild() {
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+  const modeResponse = await fetch('/api/mode');
+  if (!modeResponse.ok) return;
+  const {mode} = await modeResponse.json();
+  if (!['gitlab', 'local'].includes(mode)) return;
+  const button = document.createElement('button');
+  button.textContent = mode === 'gitlab' ? 'Собрать плагин в GitLab CI' : 'Собрать плагин локально';
+  const state = document.createElement('span');
+  state.setAttribute('role', 'status');
+  toolbar.append(button, state);
+  button.onclick = async () => {
+    button.disabled = true;
+    state.textContent = 'Отправка ответов…';
+    try {
+      const response = await fetch('/api/builds', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({catalog,questionnaire,base,answers})});
+      if (!response.ok) throw Error(response.status === 429 ? 'Сборщик занят. Попробуйте позже.' : 'Не удалось отправить ответы. Проверьте выбранную базу.');
+      const {url} = await response.json();
+      state.textContent = mode === 'gitlab' ? 'Сборка в GitLab CI…' : 'Локальная сборка…';
+      for (;;) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const check = await fetch(url);
+        if (!check.ok) throw Error('Статус сборки недоступен.');
+        const {status} = await check.json();
+        if (status === 'running') continue;
+        if (status !== 'ready') throw Error('Сборка не прошла.');
+        const link = document.createElement('a'); link.href = url+'/download'; link.textContent='Скачать пакет (.zip)';
+        state.replaceChildren(link); break;
+      }
+    } catch (error) { state.textContent = error.message; } finally { button.disabled = false; }
+  };
+}
+enableBuild().catch(() => {});
 const upload = document.createElement("input");
 upload.type = "file";
 upload.accept = ".json";

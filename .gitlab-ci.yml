@@ -1,0 +1,21 @@
+# Personal survey builds only. This pipeline cannot publish packages.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "api" && $CI_COMMIT_BRANCH == "tools/rule-survey"'
+    - when: never
+survey-package:
+  image: harbor2.o.kg/nurtelecom/android_build:jdk21
+  tags: [libs]
+  timeout: 30m
+  variables:
+    GIT_DEPTH: '0'
+  script:
+    - command -v ruby && command -v python3
+    - curl -fsSL --retry 3 https://services.gradle.org/distributions/gradle-9.4.1-bin.zip -o /tmp/survey-gradle.zip
+    - echo '2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb  /tmp/survey-gradle.zip' | sha256sum -c -
+    - unzip -qo /tmp/survey-gradle.zip -d /tmp
+    - export GRADLE_BINARY=/tmp/gradle-9.4.1/bin/gradle
+    - printf '%s' "$SURVEY_ANSWERS" | python3 ci/survey_package.py profile.zip
+  artifacts:
+    paths: [profile.zip]
+    expire_in: 1 day
